@@ -361,11 +361,12 @@ function kadStats(d, ip) {
   d = d || {}; const B = Array.isArray(d.buves) ? d.buves : [], T = Array.isArray(d.telpas) ? d.telpas : parseTelpas(d.citi && d.citi['Koplietošanas telpas']), G = Array.isArray(d.grupas) ? d.grupas : [], C = d.citi || {};
   const st = Math.max(0, ...B.map(b => +b.virszemes_stavi || 0)), dz = B.reduce((a, b) => a + (+b.dzivokli || 0), 0), gads = B.map(b => +b.ekspluatacijas_gads || 0).filter(Boolean).sort()[0] || 0;
   const cnt = (re) => T.filter(t => re.test(t.nosaukums)).reduce((a, t) => a + (+t.skaits || 1), 0);
-  const park = T.filter(t => isPark(t.nosaukums)), np = T.filter(t => !isPark(t.nosaukums)), sm = (L) => L.reduce((a, t) => a + (+t.m2 || 0), 0);
+  const park = T.filter(t => isPark(t.nosaukums)), sm = (L) => L.reduce((a, t) => a + (+t.m2 || 0), 0);
   const kap0 = T.filter(t => /^(kāpņu telpa|kāpnes)$/i.test(t.nosaukums) && (t.zona || 'Virszeme') === 'Virszeme').reduce((a, t) => a + (+t.skaits || 1), 0);
   const koplC = (+C['Koplietošanas iekštelpas, m²'] || 0) + (+C['Koplietošanas ārtelpas, m²'] || 0);
   return { apz: d.kadastra_nr || (B[0] && B[0].apzimejums) || '', gads, st, dz,
-    uzk: sm(np.filter(t => !/balkon|lodž|teras/i.test(t.nosaukums))) || (+C['Koplietošanas iekštelpas, m²'] || 0),
+    /* Uzkopjamā = VISAS koplietošanas telpas no kadastra (pagrabi, bēniņi, stāvvietas, ārtelpas — nekas netiek atņemts; lietotāja lēmums 2026-12-08) */
+    uzk: (sm(T) + G.filter(gPark).reduce((a, g) => a + (+g.m2 || 0), 0)) || koplC,
     kopl: koplC || (sm(T) + G.filter(gPark).reduce((a, g) => a + (+g.m2 || 0), 0)),
     kap: (ip && +ip.kapnu) || (kap0 && st ? Math.max(1, Math.round(kap0 / st)) : 0), balk: cnt(/balkon|lodž/i), ter: cnt(/teras/i),
     nov: park.reduce((a, t) => a + (+t.skaits || 1), 0) + G.filter(gPark).length + cnt(/novietn/i) - park.filter(t => /novietn/i.test(t.nosaukums)).reduce((a, t) => a + (+t.skaits || 1), 0),
