@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://vaitkevix.cloud/sh/ui/sh-ui.css?v=2">
-<!-- SH | Mājas lieta — kadastra dati (no kadastrs.lv ar Safari pogu), dokumenti un visu lietotņu darbu vēsture vienuviet. © VAITKEVIX -->
+<!-- SH | Mājas lieta — kadastra dati (automātiski no VZD atvērtajiem datiem; telpu detaļas no kadastrs.lv ar «Kadastrs export» pogu), dokumenti un visu lietotņu darbu vēsture vienuviet. © VAITKEVIX -->
 <style>
 :root{--r-base:14px;--r-xs:calc(var(--r-base)*.5);--r-sm:calc(var(--r-base)*.72);--r-md:var(--r-base);--r-lg:calc(var(--r-base)*1.43);--r-xl:calc(var(--r-base)*2);--r-pill:999px}/*SH rādiusi: maini --r-base*/
 
@@ -132,7 +132,7 @@ button{cursor:pointer}
 <style id="sh-polish">
 .afil select.on{background:var(--dark);color:var(--ondark)}
 @media (min-width:1000px){.list:not(:has(.stop)){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(400px,100%),1fr));gap:10px;align-items:start}}   /* datorā saraksti kolonnās (maršruts paliek secībā) */
-@media (hover:none) and (pointer:coarse){[data-tab="poga"],#kHow{display:none!important}}   /* Safari poga der tikai Mac *//* pieskāriena sajūta, iPhone pietuvinājums, samazināta kustība */
+/* pieskāriena sajūta, iPhone pietuvinājums, samazināta kustība */
 button:not(:disabled):active{scale:.97}
 button,.chip,.tab{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 @media (max-width:600px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}}
@@ -266,6 +266,7 @@ html[data-theme=dark] .ml-map img{filter:brightness(.62) contrast(1.15) saturate
 .ml-h2 small{font:700 13px/1.3 var(--u-font);color:var(--u-ink-3);font-variant-numeric:tabular-nums}
 .ml-h2.big{font:800 20px/1.25 var(--u-font);color:var(--u-ink);margin:0}
 .ml-h2row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ml-vzdb{display:flex;gap:8px;padding:4px 0 14px}.ml-vzdb .u-btn{flex:1;min-width:0}.ml-vzdsrc{margin:0;padding:0 4px;font-size:14px;font-weight:600;color:var(--u-sec)}.ml-vzdsrc a{color:inherit}
 .ml-sbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--u-line);background:var(--u-surf);color:var(--u-ink);font:800 15px/1 var(--u-font);cursor:pointer;flex:none}
 .ml-sbtn svg{width:18px;height:18px}
 .ml-k2,.ml-dcol{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -344,9 +345,9 @@ const SVN_T = { pazemes: ['Подземный паркинг', 'Underground park
 const SVN = (k, n) => { const t = SVN_T[k], l = LG(); return t && l !== 'lv' ? t[l === 'ru' ? 0 : 1] : n; };
 const SAV = () => L3('Saglabā…', 'Сохранение…', 'Saving…'), EG = () => L3('piem. ', 'напр. ', 'e.g. ');
 const X = () => '<button class="ib" data-x aria-label="' + L3('Aizvērt', 'Закрыть', 'Close') + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
-if (window.SHI) SHI.add({ lv: { 'ml.gate': 'Ienāciet ar savu portāla PIN', 'ml.sub': 'Kadastrs · dokumenti · darbi', 'ml.poga': 'Safari poga' },
-  ru: { 'ml.gate': 'Войдите со своим PIN портала', 'ml.sub': 'Кадастр · документы · работы', 'ml.poga': 'Кнопка Safari' },
-  en: { 'ml.gate': 'Sign in with your portal PIN', 'ml.sub': 'Cadastre · documents · jobs', 'ml.poga': 'Safari button' } });
+if (window.SHI) SHI.add({ lv: { 'ml.gate': 'Ienāciet ar savu portāla PIN', 'ml.sub': 'Kadastrs · dokumenti · darbi', 'ml.poga': 'Kadastra poga (Chrome/Safari)' },
+  ru: { 'ml.gate': 'Войдите со своим PIN портала', 'ml.sub': 'Кадастр · документы · работы', 'ml.poga': 'Кнопка кадастра (Chrome/Safari)' },
+  en: { 'ml.gate': 'Sign in with your portal PIN', 'ml.sub': 'Cadastre · documents · jobs', 'ml.poga': 'Cadastre button (Chrome/Safari)' } });
 function langStatic() {
   document.title = 'SH | ' + L3('Mājas lieta', 'Дело дома', 'Building file');
   [['btnHelp', L3('Palīdzība un pamācība', 'Помощь и инструкция', 'Help and guide')], ['btnImp', L3('Ielīmēt no kadastra', 'Вставить из кадастра', 'Paste from cadastre')], ['btnRefresh', L3('Atjaunot', 'Обновить', 'Refresh')]]
@@ -510,14 +511,14 @@ function fRanges() {
     dz: [['0-20', L3('līdz 20 dzīvokļiem', 'до 20 квартир', 'up to 20 apartments'), 0, 20], ['21-60', '21–60' + DZ, 21, 60], ['61-120', '61–120' + DZ, 61, 120], ['121+', '121+' + DZ, 121, 1e9]],
     gads: [['-1945', L3('būvēta līdz 1945', 'построен до 1945', 'built before 1945'), 0, 1945], ['1946-1990', BV + '1946–1990', 1946, 1990], ['1991-2010', BV + '1991–2010', 1991, 2010], ['2011+', BV + '2011+', 2011, 9999]] };
 }
-/* «⋯» izvēlne: filtri, atzīmēšana (apvienot, masveidā), kadastrs, Safari poga, atjaunot, palīdzība */
+/* «⋯» izvēlne: filtri, atzīmēšana (apvienot, masveidā), kadastrs, kadastra poga, atjaunot, palīdzība */
 function listMenu() {
   const nF = FK.filter(k => S.F[k]).length;
   const s = sheet(`<div class="hd"><h3>${L3('Vairāk', 'Ещё', 'More')}</h3>${X()}</div><div class="u-card">
     ${uRow('data-m="filt"', L3('Filtri un kārtošana', 'Фильтры и сортировка', 'Filters and sorting') + (nF ? ' · ' + nF : ''), L3('Vadītājs, grupa, pakalpojums, pārvaldnieks, stāvi, būvgads…', 'Руководитель, группа, услуга, управляющий, этажи, год…', 'Supervisor, group, service, manager, floors, year…'))}
     ${can('admin') ? uRow('data-m="sel"', L3('Atzīmēt objektus', 'Выбрать объекты', 'Select properties'), L3('Apvienot mājas, mainīt vadītāju, pārvaldnieku, pakalpojumus vairākiem', 'Объединить дома, сменить руководителя, управляющего, услуги', 'Combine houses, change supervisor, manager, services for several')) : ''}
     ${can('vaditajs') ? uRow('data-m="imp"', L3('Ielīmēt no kadastra', 'Вставить из кадастра', 'Paste from cadastre'), L3('Kadastrs.lv lapas teksts → objekta dati', 'Текст страницы kadastrs.lv → данные объекта', 'kadastrs.lv page text → property data')) : ''}
-    ${can('vaditajs') ? `<span data-tab="poga">${uRow('data-m="poga"', L3('Poga «SH Kadastrs»', 'Кнопка «SH Kadastrs»', '«SH Kadastrs» button'), L3('Safari grāmatzīme kadastra nolasīšanai', 'Закладка Safari для чтения кадастра', 'Safari bookmark to read the cadastre'))}</span>` : ''}
+    ${can('vaditajs') ? `<span data-tab="poga">${uRow('data-m="poga"', L3('Poga «Kadastrs export»', 'Кнопка «Kadastrs export»', '«Kadastrs export» button'), L3('Grāmatzīme (Chrome/Safari) — koplietošanas telpu detaļas no kadastrs.lv', 'Закладка (Chrome/Safari) — детали общих помещений с kadastrs.lv', 'Bookmark (Chrome/Safari) — common room details from kadastrs.lv'))}</span>` : ''}
     ${uRow('data-m="ref"', L3('Atjaunot', 'Обновить', 'Refresh'), '')}
     ${uRow('data-m="help"', L3('Palīdzība un pamācība', 'Помощь и инструкция', 'Help and guide'), S.D ? esc(S.D.me.name) + ' · ' + ({ admin: L3('Administrators', 'Администратор', 'Administrator'), vaditajs: L3('Vadītājs', 'Руководитель', 'Supervisor'), skatitajs: L3('Skatītājs', 'Наблюдатель', 'Viewer') })[S.D.me.role] : '')}</div>`);
   s.onclick = (e) => { const b = e.target.closest('[data-m]'); if (!b) return; const m = b.dataset.m; closeSheet();
@@ -594,7 +595,7 @@ function ovHome() {
   if (WIDE) return ovHomeWide();
   const R = S.obj, o = R.obj, s = objStats(R), H = histDone(R), pd = persData(R), ADM = can('admin');
   const sub = [o.vaditajs ? L3('Darbu vadītājs: ', 'Руководитель работ: ', 'Work supervisor: ') + esc(o.vaditajs) : '', R.parts ? L3('Apvienots · ', 'Объединён · ', 'Combined · ') + L3(R.parts.length + ' mājas', PLN(R.parts.length, [], W_HOUSE[1], []), PLN(R.parts.length, [], [], W_HOUSE[2])) : ''].filter(Boolean).join(' · ');
-  const kSub = s.uzk ? L3('Uzkopjamā ', 'Убираемая ', 'Cleaning area ') + m2(s.uzk) : (R.kad || (R.parts && R.parts.some(x => x.kad))) ? L3('Kadastra dati ir', 'Данные кадастра есть', 'Cadastre data available') : L3('Kadastra datu vēl nav', 'Данных кадастра ещё нет', 'No cadastre data yet');
+  const kSub = (R.vzdCand || []).length && can('vaditajs') ? L3('Atrasts kadastra nr. — apstipriniet', 'Найден кадастровый номер — подтвердите', 'Cadastre no. found — please confirm') : s.uzk ? L3('Uzkopjamā ', 'Убираемая ', 'Cleaning area ') + m2(s.uzk) : (R.kad || (R.parts && R.parts.some(x => x.kad))) ? L3('Kadastra dati ir', 'Данные кадастра есть', 'Cadastre data available') : L3('Kadastra datu vēl nav', 'Данных кадастра ещё нет', 'No cadastre data yet');
   const pSub = seeAlg(R) ? [PL3(pd.P.length, W_WRK), pd.sum ? nf(pd.sum) + ' €' : ''].filter(Boolean).join(' · ') : L3('Kas strādā šajā objektā', 'Кто работает на объекте', 'Who works at this property');
   const hSub = H[0] ? L3('Pēdējais: ', 'Последняя: ', 'Latest: ') + esc(appN(H[0].app)).toLowerCase() + ' ' + dm(H[0].datums) : L3('Darbu vēl nav', 'Работ ещё нет', 'No jobs yet');
   $('view').innerHTML = `${uBack('back', L3('Visi objekti', 'Все объекты', 'All properties'))}<div><h1 class="u-h1">${esc(o.adrese)}</h1>${sub ? `<p class="u-sub">${sub}</p>` : ''}${headMeta(R)}</div>
@@ -650,6 +651,31 @@ function kadCard(R) {
 }
 const partsCard = (R) => R.parts ? `<div class="u-card" id="kParts"><p class="u-cap">${L3('Mājas', 'Дома', 'Houses')}</p>${R.parts.map(x => { const t = x.kad ? kadStats(x.kad) : null;
   return uRow(x.anorm ? `data-pa="${esc(x.anorm)}"` : 'disabled', esc(x.adrese), t ? [t.dz ? t.dz + L3(' dz.', ' кв.', ' apt.') : '', t.gads || '', m2(t.uzk)].filter(Boolean).join(' · ') : x.anorm ? L3('Kadastra datu vēl nav', 'Данных кадастра ещё нет', 'No cadastre data yet') : L3('nav objektu sarakstā', 'нет в списке объектов', 'not in property list'), x.anorm ? null : ''); }).join('')}</div>` : '';
+/* ---------- VZD atvērtie dati: avots, kandidāti (atrasts kadastra nr.), «Atjaunot no VZD tagad» ---------- */
+const VZD_URL = 'https://data.gov.lv/dati/lv/dataset/kadastra-informacijas-sistemas-atvertie-dati';
+const vzdSrc = (d) => d && d.vzd ? `<a href="${VZD_URL}" target="_blank" rel="noopener">${L3('VZD atvērtie dati', 'Открытые данные VZD', 'VZD open data')}</a>${d.vzd.datums ? ' · ' + dmy(d.vzd.datums) : ''}` : '';
+function vzdCands(R) {
+  const C = R.vzdCand || []; if (!C.length || !can('vaditajs')) return '';
+  return `<div class="u-card" id="vzdC"><p class="u-cap">${L3('Atrasts kadastrā pēc adreses', 'Найдено в кадастре по адресу', 'Found in the cadastre by address')}</p>${C.map((c, i) => { const x = c.info || {};
+    const sub = [c.part ? esc(c.part) : '', esc(x.nosaukums || ''), x.st ? x.st + L3(' st.', ' эт.', ' fl.') : '', x.m2 ? m2(x.m2) : '', x.dz ? x.dz + L3(' dz.', ' кв.', ' apt.') : '', x.gads || '', esc(x.adrese || '')].filter(Boolean).join(' · ');
+    return `<div class="u-row ml-static"><span class="u-t"><b>${L3('Atrasts kadastra nr. ', 'Найден кадастровый номер ', 'Cadastre no. found ')}${esc(c.bnr)}</b><small>${sub}</small></span></div>
+      <div class="ml-vzdb"><button class="u-btn green" data-vc="${i}" data-ok="1">${SVG(IC.check)}${L3('Apstiprināt', 'Подтвердить', 'Confirm')}</button><button class="u-btn line" data-vc="${i}" data-ok="0">${L3('Nē', 'Нет', 'No')}</button></div>`; }).join('')}</div>`;
+}
+function vzdAdm() {
+  if (!can('admin')) return '';
+  const v = (S.D && S.D.vzdInfo) || {}, run = v.st === 'run';
+  const sub = run ? L3('Notiek: solis ', 'Идёт: шаг ', 'Running: step ') + (v.step || 0) + ' / ' + (v.of || '…') : v.finished ? L3('Pēdējoreiz ', 'Последний раз ', 'Last run ') + esc(v.finished) + ' · ' + L3(v.obj + ' objekti', v.obj + ' объектов', v.obj + ' properties') + (v.kand ? ' · ' + L3('jāapstiprina ', 'подтвердить ', 'to confirm ') + v.kand : '') : L3('Ceturtdienās automātiski', 'Автоматически по четвергам', 'Automatically on Thursdays');
+  return uRow('id="vzdRun"', L3('Atjaunot no VZD tagad', 'Обновить из VZD сейчас', 'Update from VZD now'), sub + (v.err ? ' · ' + esc(v.err) : ''));
+}
+function vzdBind(R, back) {
+  const c = $('vzdC'); if (c) c.onclick = async (e) => { const b = e.target.closest('[data-vc]'); if (!b) return; const x = (R.vzdCand || [])[+b.dataset.vc]; if (!x) return;
+    const ok = b.dataset.ok === '1'; c.querySelectorAll('button').forEach(y => y.disabled = true);
+    try { const r = await call('vzdCand', { anorm: R.obj.anorm, part: x.part, bnr: x.bnr, ok });
+      toast(ok ? (r.applied ? L3('Apstiprināts — kadastra dati ielikti', 'Подтверждено — данные кадастра добавлены', 'Confirmed — cadastre data added') : L3('Apstiprināts — dati būs pēc nākamās atjaunošanas', 'Подтверждено — данные появятся после следующего обновления', 'Confirmed — data will appear after the next update')) : L3('Atzīmēts: nav šī būve', 'Отмечено: не это строение', 'Marked: not this building'));
+      await load(); await openObj(R.obj.anorm, back); } catch (er) { c.querySelectorAll('button').forEach(y => y.disabled = false); toast(er.message, 'err'); } };
+  const r = $('vzdRun'); if (r) r.onclick = async () => { r.disabled = true;
+    try { const x = await call('vzdRun', {}); if (S.D) S.D.vzdInfo = x.vzdInfo || S.D.vzdInfo; toast(L3('Sākts — dati atjaunosies ~10 minūtēs', 'Запущено — данные обновятся через ~10 минут', 'Started — data will update in ~10 minutes')); render(); } catch (er) { r.disabled = false; toast(er.message, 'err'); } };
+}
 const docRows = (R) => R.docs.map(d => uRow(`data-doc="${esc(d.id)}"`, esc(d.nosaukums.replace(/\.[a-z0-9]{2,4}$/i, '')), [(String(d.nosaukums).split('.').pop() || '').slice(0, 4).toUpperCase(), dmy(String(d.laiks || '').slice(0, 10)), kb(d.izmers)].filter(Boolean).join(' · '), `<span class="u-badge">${esc(d.tips || L3('Cits', 'Другое', 'Other'))}</span>`)).join('') || '<div class="empty">' + L3('Dokumentu vēl nav', 'Документов ещё нет', 'No documents yet') + '</div>';
 function persCard(R) {
   const pd = persData(R);
@@ -684,8 +710,9 @@ function ovHomeWide() {
     <div class="ml-dgrid"><div class="ml-dcol">
       <div class="u-card pad ml-dhead"><h1 class="u-h1">${esc(o.adrese)}</h1>${o.vaditajs ? `<p class="u-sub">${L3('Darbu vadītājs: ', 'Руководитель работ: ', 'Work supervisor: ') + esc(o.vaditajs)}</p>` : ''}${R.parts ? `<p class="u-sub">${L3('Apvienots · ', 'Объединён · ', 'Combined · ') + L3(R.parts.length + ' mājas', PLN(R.parts.length, [], W_HOUSE[1], []), PLN(R.parts.length, [], [], W_HOUSE[2]))}</p>` : ''}${headMeta(R)}${c ? mapHtml(c[0], c[1], 200) : ''}</div>
       ${kpiHtml(s)}
-      <h2 class="ml-h2">${L3('Kadastrs un platības', 'Кадастр и площади', 'Cadastre and areas')}</h2>${kadCard(R)}${partsCard(R)}
-      <div class="u-card">${uRow('id="kAll"', L3('Visi kadastra dati', 'Все данные кадастра', 'All cadastre data'), (k ? L3('Atjaunots ', 'Обновлено ', 'Updated ') + esc(k.atjaunots) + ' · ' : '') + L3('Būves, telpas, autostāvvietas', 'Строения, помещения, автостоянки', 'Buildings, premises, parking'))}${can('vaditajs') && !R.parts ? uRow('id="kUpd"', L3('Atjaunot no kadastra', 'Обновить из кадастра', 'Update from cadastre'), L3('Kadastrs.lv lapas teksts vai poga «SH Kadastrs»', 'Текст страницы kadastrs.lv или кнопка «SH Kadastrs»', 'kadastrs.lv page text or the «SH Kadastrs» button')) : ''}</div>
+      <h2 class="ml-h2">${L3('Kadastrs un platības', 'Кадастр и площади', 'Cadastre and areas')}</h2>${vzdCands(R)}${kadCard(R)}${partsCard(R)}
+      ${k && k.dati && k.dati.vzd ? `<p class="ml-vzdsrc">${vzdSrc(k.dati)}</p>` : ''}
+      <div class="u-card">${uRow('id="kAll"', L3('Visi kadastra dati', 'Все данные кадастра', 'All cadastre data'), (k ? L3('Atjaunots ', 'Обновлено ', 'Updated ') + esc(k.atjaunots) + ' · ' : '') + L3('Būves, telpas, autostāvvietas', 'Строения, помещения, автостоянки', 'Buildings, premises, parking'))}${vzdAdm()}${can('vaditajs') && !R.parts ? uRow('id="kUpd"', L3('Atjaunot no kadastra', 'Обновить из кадастра', 'Update from cadastre'), L3('Rezerves ceļš: kadastrs.lv lapas teksts vai poga «Kadastrs export»', 'Запасной путь: текст страницы kadastrs.lv или кнопка «Kadastrs export»', 'Fallback: kadastrs.lv page text or the «Kadastrs export» button')) : ''}</div>
       <div class="ml-h2row"><h2 class="ml-h2">${L3('Dokumenti', 'Документы', 'Documents')}${R.docs.length ? ' · ' + R.docs.length : ''}</h2>${can('vaditajs') ? `<button class="ml-sbtn" id="dAdd">${SVG(IC.plus)}${L3('Pievienot', 'Добавить', 'Add')}</button>` : ''}</div>
       <div class="u-card" id="dList">${docRows(R)}</div>
     </div><div class="ml-dcol">
@@ -700,6 +727,7 @@ function ovHomeWide() {
   $('kAll').onclick = () => goOv('kadAll');
   if ($('kUpd')) $('kUpd').onclick = () => impSheet('', '', '', o.anorm);
   if ($('kParts')) $('kParts').onclick = (e) => { const b = e.target.closest('[data-pa]'); if (b) openObj(b.dataset.pa, 'home'); };
+  vzdBind(R, 'home');
   bindDocs(R);
 }
 /* Dators: saraksts = KPI + tabula */
@@ -722,14 +750,16 @@ function listWide(L) {
 function ovKad() {
   const R = S.obj, s = objStats(R), k = R.kad, hasK = !!(k || (R.parts && R.parts.some(x => x.kad)));
   $('view').innerHTML = `${subHead(L3('Kadastrs un platības', 'Кадастр и площади', 'Cadastre and areas'))}
-    ${hasK ? '' : `<div class="u-note">${L3('Kadastra datu vēl nav. Atveriet būvi kadastrs.lv un spiediet «SH Kadastrs», vai ielīmējiet lapas tekstu.', 'Данных кадастра ещё нет. Откройте строение на kadastrs.lv и нажмите «SH Kadastrs» или вставьте текст страницы.', 'No cadastre data yet. Open the building on kadastrs.lv and press «SH Kadastrs», or paste the page text.')}</div>`}
+    ${vzdCands(R)}
+    ${hasK || (R.vzdCand || []).length ? '' : `<div class="u-note">${L3('Kadastra datu vēl nav. Tie atjaunojas paši no VZD atvērtajiem datiem katru nedēļu (ja māja atrasta pēc adreses). Vai: atveriet būvi kadastrs.lv un spiediet «Kadastrs export», vai ielīmējiet lapas tekstu.', 'Данных кадастра ещё нет. Они обновляются сами из открытых данных VZD каждую неделю (если дом найден по адресу). Или: откройте строение на kadastrs.lv и нажмите «Kadastrs export», или вставьте текст страницы.', 'No cadastre data yet. It updates automatically from VZD open data every week (if the house is found by address). Or: open the building on kadastrs.lv and press «Kadastrs export», or paste the page text.')}</div>`}
     ${kadCard(R)}${partsCard(R)}
-    <div class="u-card">${uRow('id="kAll"', L3('Visi kadastra dati', 'Все данные кадастра', 'All cadastre data'), L3('Būves, telpas, autostāvvietas', 'Строения, помещения, автостоянки', 'Buildings, premises, parking'))}</div>
-    ${k ? `<p class="u-copy" style="padding:0">${L3('Atjaunots', 'Обновлено', 'Updated')} ${esc(k.atjaunots)}${k.kas ? ' · ' + esc(k.kas) : ''}</p>` : ''}
+    <div class="u-card">${uRow('id="kAll"', L3('Visi kadastra dati', 'Все данные кадастра', 'All cadastre data'), L3('Būves, telpas, autostāvvietas', 'Строения, помещения, автостоянки', 'Buildings, premises, parking'))}${vzdAdm()}</div>
+    ${k ? `<p class="u-copy" style="padding:0">${k.dati && k.dati.vzd ? vzdSrc(k.dati) + ' · ' : ''}${L3('Atjaunots', 'Обновлено', 'Updated')} ${esc(k.atjaunots)}${k.kas ? ' · ' + esc(k.kas) : ''}</p>` : ''}
     ${can('vaditajs') && !R.parts ? `<div class="u-foot"><button class="u-btn line" id="kUpd">${SVG(IC.refresh)}${L3('Atjaunot no kadastra', 'Обновить из кадастра', 'Update from cadastre')}</button></div>` : ''}`;
   $('kAll').onclick = () => goOv('kadAll');
   if ($('kParts')) $('kParts').onclick = (e) => { const b = e.target.closest('[data-pa]'); if (b) openObj(b.dataset.pa, 'kad'); };
   if ($('kUpd')) $('kUpd').onclick = () => impSheet('', '', '', R.obj.anorm);
+  vzdBind(R, 'kad');
 }
 /* ---------- «Visi kadastra dati» — viens stils ar 17.3: sadaļas (u-cap) + baltas kartītes ar rindām; skaitļi labajā pusē ---------- */
 const nfm = (v, f) => (+v).toLocaleString(LG() === 'en' ? 'en-GB' : 'lv-LV', { maximumFractionDigits: f == null ? 1 : f, useGrouping: 'always' });
@@ -774,15 +804,15 @@ function kadFull(d, ed) {
 }
 function ovKadAll() {
   const R = S.obj, o = R.obj, k = R.kad, ADM = can('admin'), VAD = can('vaditajs');
-  const src = (x) => x && x.atjaunots ? `<p class="ml-src">${L3('Atjaunots', 'Обновлено', 'Updated')} ${esc(dmy(String(x.atjaunots || '').slice(0, 10)) || x.atjaunots || '')}${x.kas ? ' · ' + esc(x.kas) : ''}${/^https:\/\//i.test(x.avots || '') ? ` · <a href="${esc(x.avots)}" target="_blank" rel="noopener">${L3('avots', 'источник', 'source')} kadastrs.lv</a>` : ''}</p>` : '';
+  const src = (x) => x && x.atjaunots ? `<p class="ml-src">${L3('Atjaunots', 'Обновлено', 'Updated')} ${esc(dmy(String(x.atjaunots || '').slice(0, 10)) || x.atjaunots || '')}${x.kas ? ' · ' + esc(x.kas) : ''}${x.dati && x.dati.vzd ? ' · ' + vzdSrc(x.dati) : ''}${/^https:\/\//i.test(x.avots || '') ? ` · <a href="${esc(x.avots)}" target="_blank" rel="noopener">${L3('avots', 'источник', 'source')} kadastrs.lv</a>` : ''}</p>` : '';
   let body;
   if (R.parts) {
     const t = partSum(R.parts);
     body = `${secT(L3('Kopā visām mājām', 'Итого по всем домам', 'Total for all houses'), L3(`${t.majas} no ${R.parts.length} ar kadastru`, `${t.majas} из ${R.parts.length} с кадастром`, `${t.majas} of ${R.parts.length} with cadastre`))}<div class="u-card">${kvRows([[L3('Dzīvokļi', 'Квартиры', 'Apartments'), t.dz ? nfm(t.dz, 0) : ''], [L3('Kopplatība', 'Общая площадь', 'Total area'), nm2(t.platiba)], [L3('Koplietošanas telpas', 'Помещения общего пользования', 'Common premises'), nm2(t.kopl)], [L3('t.sk. pagrabs', 'в т.ч. подвал', 'incl. basement'), nm2(t.pagr)], [L3('Autostāvvietas', 'Автостоянки', 'Parking'), nm2(t.park)], [L3('Zeme', 'Земля', 'Land'), nm2(t.zeme)]]) || '<div class="empty">—</div>'}</div>
-      ${R.parts.map(x => `<section class="ml-house"><div class="ml-h2row"><h2 class="ml-h2 big">${esc(x.adrese)}</h2>${x.anorm ? `<button class="ml-sbtn" data-pa="${esc(x.anorm)}">${L3('Atvērt', 'Открыть', 'Open')} ›</button>` : ''}</div>${x.kad ? kadFull(x.kad, false) + src({ atjaunots: x.kad_t }) : `<div class="u-note">${x.anorm ? L3('Kadastra datu vēl nav — atveriet māju un atjaunojiet no kadastra.', 'Данных кадастра ещё нет — откройте дом и обновите из кадастра.', 'No cadastre data yet — open the house and update from the cadastre.') : L3('Šī māja nav objektu sarakstā.', 'Этого дома нет в списке объектов.', 'This house is not in the property list.')}</div>`}</section>`).join('')}
+      ${R.parts.map(x => `<section class="ml-house"><div class="ml-h2row"><h2 class="ml-h2 big">${esc(x.adrese)}</h2>${x.anorm ? `<button class="ml-sbtn" data-pa="${esc(x.anorm)}">${L3('Atvērt', 'Открыть', 'Open')} ›</button>` : ''}</div>${x.kad ? kadFull(x.kad, false) + src({ atjaunots: x.kad_t, dati: x.kad }) : `<div class="u-note">${x.anorm ? L3('Kadastra datu vēl nav — atveriet māju un atjaunojiet no kadastra.', 'Данных кадастра ещё нет — откройте дом и обновите из кадастра.', 'No cadastre data yet — open the house and update from the cadastre.') : L3('Šī māja nav objektu sarakstā.', 'Этого дома нет в списке объектов.', 'This house is not in the property list.')}</div>`}</section>`).join('')}
       ${k ? `<section class="ml-house">${secT(L3('Dati, kas saglabāti pašam apvienotajam objektam', 'Данные, сохранённые для самого объединённого объекта', 'Data saved for the combined property itself'))}${kadFull(k.dati, false)}${src(k)}</section>` : ''}`;
   } else body = kadFull(k && k.dati, ADM) + src(k);
-  const acts = [VAD ? `<span data-tab="poga">${uRow('id="kPoga"', L3('Poga «SH Kadastrs»', 'Кнопка «SH Kadastrs»', '«SH Kadastrs» button'), L3('Safari grāmatzīme kadastra nolasīšanai', 'Закладка Safari для чтения кадастра', 'Safari bookmark to read the cadastre'))}</span>` : '',
+  const acts = [VAD ? `<span data-tab="poga">${uRow('id="kPoga"', L3('Poga «Kadastrs export»', 'Кнопка «Kadastrs export»', '«Kadastrs export» button'), L3('Grāmatzīme (Chrome/Safari) — koplietošanas telpu detaļas no kadastrs.lv', 'Закладка (Chrome/Safari) — детали общих помещений с kadastrs.lv', 'Bookmark (Chrome/Safari) — common room details from kadastrs.lv'))}</span>` : '',
     ADM ? uRow('id="kParts2"', R.parts ? L3('Labot sastāvdaļas', 'Изменить состав', 'Edit parts') : L3('Apvienots objekts — norādīt mājas', 'Объединённый объект — указать дома', 'Combined property — set houses'), L3('Kuras mājas ietilpst šajā objektā', 'Какие дома входят в этот объект', 'Which houses belong to this property')) : ''].filter(Boolean).join('');
   $('view').innerHTML = `${uBack('back', L3('Kadastrs un platības', 'Кадастр и площади', 'Cadastre and areas'))}<div><h1 class="u-h1">${L3('Visi kadastra dati', 'Все данные кадастра', 'All cadastre data')}</h1><p class="u-sub">${esc(o.adrese)}</p></div>
     ${body}
@@ -1136,7 +1166,7 @@ function partsHtml(R) {
     return `<div class="bld card" style="padding:14px;margin-top:10px"><div style="display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap"><h3 style="margin:0">${esc(x.adrese)}</h3>
       ${x.anorm ? `<button class="pill" data-open="${esc(x.anorm)}">${L3('Atvērt ›', 'Открыть ›', 'Open ›')}</button>` : '<span class="chip w">' + L3('nav objektu sarakstā', 'нет в списке объектов', 'not in property list') + '</span>'}</div>
       ${d ? `<div class="kv" style="margin-top:10px">${[[L3('Dzīvokļi', 'Квартиры', 'Apartments'), b.reduce((a, y) => a + (+y.dzivokli || 0), 0)], [L3('Stāvi', 'Этажи', 'Floors'), B.virszemes_stavi], [L3('Kopplatība, m²', 'Общая площадь, m²', 'Total area, m²'), b.reduce((a, y) => a + (+y.kopplatiba_m2 || 0), 0)], [L3('Ekspluatācijā', 'В эксплуатации с', 'In use since'), B.ekspluatacijas_gads, 1]]
-        .filter(([, v]) => v).map(([k, v, yr]) => `<div><span>${k}</span><b>${yr ? esc(v) : nf(v)}</b></div>`).join('')}</div>` : `<p class="hint" style="margin:8px 0 0">${x.anorm ? L3('Kadastra datu vēl nav — atveriet māju un nolasiet ar «SH Kadastrs».', 'Данных кадастра ещё нет — откройте дом и считайте кнопкой «SH Kadastrs».', 'No cadastre data yet — open the house and read it with «SH Kadastrs».') : L3('Šī māja nav objektu sarakstā.', 'Этого дома нет в списке объектов.', 'This house is not in the property list.')}</p>`}</div>`; };
+        .filter(([, v]) => v).map(([k, v, yr]) => `<div><span>${k}</span><b>${yr ? esc(v) : nf(v)}</b></div>`).join('')}</div>` : `<p class="hint" style="margin:8px 0 0">${x.anorm ? L3('Kadastra datu vēl nav — atveriet māju un nolasiet ar «Kadastrs export».', 'Данных кадастра ещё нет — откройте дом и считайте кнопкой «Kadastrs export».', 'No cadastre data yet — open the house and read it with «Kadastrs export».') : L3('Šī māja nav objektu sarakstā.', 'Этого дома нет в списке объектов.', 'This house is not in the property list.')}</p>`}</div>`; };
   return `<div class="card clay"><b style="font-size:16px">${L3('Apvienots objekts', 'Объединённый объект', 'Combined property')} · ${L3(P.length + ' ' + (P.length === 1 ? 'māja' : 'mājas'), PLN(P.length, [], W_HOUSE[1], []), PLN(P.length, [], [], W_HOUSE[2]))}${R.manual ? L3(' · norādīts ar roku', ' · указано вручную', ' · set manually') : ''}</b>
     <p style="margin:6px 0 10px;font-weight:600;color:var(--ink2);font-size:14px">${L3(`Kadastrs ir katrai mājai atsevišķi. Kopsumma no ${t.majas} / ${P.length} mājām ar kadastra datiem.`, `Кадастр у каждого дома отдельно. Итог по ${t.majas} / ${P.length} домам с данными кадастра.`, `Cadastre is separate for each house. Total from ${t.majas} / ${P.length} houses with cadastre data.`)}</p>
     <div class="kv">${[[L3('Dzīvokļi', 'Квартиры', 'Apartments'), t.dz, 0], [L3('Kopplatība, m²', 'Общая площадь, m²', 'Total area, m²'), t.platiba], [L3('Koplietošanas telpas, m²', 'Общие помещения, m²', 'Common areas, m²'), t.kopl], [L3('t.sk. pagrabs, m²', 'в т.ч. подвал, m²', 'incl. basement, m²'), t.pagr], [L3('Autostāvvietas, m²', 'Автостоянки, m²', 'Parking, m²'), t.park], [L3('Zeme, m²', 'Земля, m²', 'Land, m²'), t.zeme]]
@@ -1176,8 +1206,8 @@ function paneKad() {
   }
   S.kadEdit = can('admin');
   p.innerHTML = k ? `<div class="card">${kadHtml(k.dati)}<p class="meta">${L3('Atjaunots', 'Обновлено', 'Updated')} ${esc(k.atjaunots)}${k.kas ? ' · ' + esc(k.kas) : ''}${/^https:\/\//i.test(k.avots || '') ? ` · <a href="${esc(k.avots)}" target="_blank" rel="noopener" style="color:inherit">${L3('avots', 'источник', 'source')} kadastrs.lv</a>` : ''}</p></div>`
-    : `<div class="card clay"><b style="font-size:16px">${L3('Kadastra datu vēl nav', 'Данных кадастра ещё нет', 'No cadastre data yet')}</b><p style="margin:6px 0 0;font-weight:600;color:var(--ink2);font-size:14px">${L3('Atveriet šī objekta lapu kadastrs.lv (Meklēt būves → būve) un spiediet grāmatzīmi «SH Kadastrs» → «Atvērt Mājas lietā». Vai ielīmējiet lapas tekstu šeit.', 'Откройте страницу этого объекта на kadastrs.lv (Meklēt būves → būve) и нажмите закладку «SH Kadastrs» → «Atvērt Mājas lietā». Или вставьте текст страницы здесь.', 'Open this property page on kadastrs.lv (Meklēt būves → building) and press the «SH Kadastrs» bookmark → «Atvērt Mājas lietā». Or paste the page text here.')}</p></div>`;
-  if (can('vaditajs')) p.insertAdjacentHTML('beforeend', `<div class="sec"><span></span><div class="chips"><button id="kNew">${L3('Ielīmēt tekstu no kadastra', 'Вставить текст из кадастра', 'Paste text from cadastre')}</button><button id="kHow">${L3('Safari poga', 'Кнопка Safari', 'Safari button')}</button></div></div>`);
+    : `<div class="card clay"><b style="font-size:16px">${L3('Kadastra datu vēl nav', 'Данных кадастра ещё нет', 'No cadastre data yet')}</b><p style="margin:6px 0 0;font-weight:600;color:var(--ink2);font-size:14px">${L3('Atveriet šī objekta lapu kadastrs.lv (Meklēt būves → būve) un spiediet grāmatzīmi «Kadastrs export» → «Atvērt Mājas lietā». Vai ielīmējiet lapas tekstu šeit.', 'Откройте страницу этого объекта на kadastrs.lv (Meklēt būves → būve) и нажмите закладку «Kadastrs export» → «Atvērt Mājas lietā». Или вставьте текст страницы здесь.', 'Open this property page on kadastrs.lv (Meklēt būves → building) and press the «Kadastrs export» bookmark → «Atvērt Mājas lietā». Or paste the page text here.')}</p></div>`;
+  if (can('vaditajs')) p.insertAdjacentHTML('beforeend', `<div class="sec"><span></span><div class="chips"><button id="kNew">${L3('Ielīmēt tekstu no kadastra', 'Вставить текст из кадастра', 'Paste text from cadastre')}</button><button id="kHow">${L3('Kadastra poga (Chrome/Safari)', 'Кнопка кадастра (Chrome/Safari)', 'Cadastre button (Chrome/Safari)')}</button></div></div>`);
   p.querySelectorAll('[data-park]').forEach(b => b.onclick = async () => {
     const i = +b.dataset.park, g = k.dati.grupas[i]; if (!g) return; const next = !gPark(g); busy(b, '…');
     try { const sv = await call('kadPark', { anorm: R.obj.anorm, i, apz: g.apz || '', park: next }); toast(parkMsg(next, sv)); await openObj(R.obj.anorm); }
@@ -1405,7 +1435,7 @@ function paneHist() {
 /* ---------- imports no kadastra ---------- */
 function impSheet(text, url, title, anorm) {
   const s = sheet(`<div class="hd"><h3>${L3('Dati no kadastra', 'Данные из кадастра', 'Data from cadastre')}</h3>${X()}</div>
-    ${text ? '' : '<p class="note">' + L3('Kadastrs.lv lapā nospiediet ⌘A, ⌘C (vai Safari pogu — tā tekstu nokopē) un ielīmējiet šeit.', 'На странице kadastrs.lv нажмите ⌘A, ⌘C (или кнопку Safari — она копирует текст) и вставьте сюда.', 'On the kadastrs.lv page press ⌘A, ⌘C (or the Safari button — it copies the text) and paste here.') + '</p>'}
+    ${text ? '' : '<p class="note">' + L3('Kadastrs.lv lapā nospiediet ⌘A, ⌘C (vai kadastra pogu «Kadastrs export») un ielīmējiet šeit.', 'На странице kadastrs.lv нажмите ⌘A, ⌘C (или кнопку кадастра «Kadastrs export») и вставьте сюда.', 'On the kadastrs.lv page press ⌘A, ⌘C (or the «Kadastrs export» cadastre button) and paste here.') + '</p>'}
     <div class="f"><label for="impT">${L3('Kadastra lapas teksts', 'Текст страницы кадастра', 'Cadastre page text')}</label><textarea id="impT" placeholder="${L3('Ielīmējiet kadastrs.lv objekta lapas tekstu', 'Вставьте текст страницы объекта с kadastrs.lv', 'Paste the kadastrs.lv property page text')}">${esc(text)}</textarea></div>
     <div class="acts"><button class="btn-lt" data-x>${L3('Atcelt', 'Отмена', 'Cancel')}</button><button class="btn-dk" id="impGo">${L3('Nolasīt datus', 'Считать данные', 'Read data')}</button></div>`);
   s.parentNode.dataset.keep = '1';
@@ -1496,7 +1526,7 @@ function impPreview(r, keep) {
     try { if (nn) { a = await mkObj(nn); } const sv = await call('kadSave', { anorm: a, dati, url: S.imp.url }); closeSheet(); toast(sv && sv.stavState === 'added' ? L3('Saglabāts · pievienots Pazemes stāvvietām (', 'Сохранено · добавлено в «Подземные паркинги» (', 'Saved · added to Underground parking (') + sv.stav + ' m²)' : sv && sv.stavState === 'off' ? L3('Saglabāts · Pazemes stāvvietas šim objektam izslēgtas — nemainīts', 'Сохранено · подземные паркинги для этого объекта выключены — без изменений', 'Saved · underground parking is off for this property — unchanged') : L3('Kadastra dati saglabāti', 'Данные кадастра сохранены', 'Cadastre data saved')); await load(); await openObj(a, 'kad'); } catch (e) { unbusy(b); toast(e.message, 'err'); }
   };
 }
-/* Safari poga: kadastrs.lv logs (opener) sūta lapas tekstu. Pārbauda, ka ziņa tiešām no kadastrs.lv */
+/* Kadastra poga: kadastrs.lv logs (opener) sūta lapas tekstu. Pārbauda, ka ziņa tiešām no kadastrs.lv */
 const KAD_ORIGIN = (o) => { try { return /(^|\.)kadastrs\.lv$/.test(new URL(o).hostname) && new URL(o).protocol === 'https:'; } catch (e) { return false; } };
 let impGot = false;
 addEventListener('message', (e) => {
@@ -1511,32 +1541,32 @@ function waitKad() {
   let n = 0; const t = setInterval(() => { if (impGot || ++n > 40) { clearInterval(t); if (!impGot && S.D && can('vaditajs')) impSheet('', '', ''); return; } try { op.postMessage({ sh: 'ml-ready' }, '*'); } catch (e) {} }, 500);
 }
 
-/* ---------- Safari poga (bookmarklet) ---------- */
-const BM = "javascript:(function(){var s=document.createElement('script');s.src='https://vaitkevix.github.io/budzets/kadastrs.js?'+Date.now();document.body.appendChild(s)})()";   // tā pati «SH Kadastrs» poga, kas Budžetā
+/* ---------- Kadastra poga «Kadastrs export» (grāmatzīme, Chrome un Safari) ---------- */
+const BM = "javascript:(function(){var s=document.createElement('script');s.src='https://vaitkevix.github.io/budzets/kadastrs.js?'+Date.now();document.body.appendChild(s)})()";   // tā pati «Kadastrs export» poga, kas Budžetā
 function renderPoga() {
-  $('view').innerHTML = `<h1 class="pt">${L3('Safari poga', 'Кнопка Safari', 'Safari button')}</h1>
-    <div class="card clay" style="margin:0 0 12px"><b style="font-size:16px">${L3('Kā tas strādā', 'Как это работает', 'How it works')}</b><p style="margin:6px 0 0;font-weight:600;color:var(--ink2);font-size:14px;line-height:1.5">${L3('Tā pati grāmatzīme <b>«SH Kadastrs»</b>, kas Budžetā. Atverat būvi <b>kadastrs.lv</b> (ar Smart-ID), nospiežat grāmatzīmi, pagaidāt, kamēr nolasa, un spiežat <b>«Atvērt Mājas lietā»</b>. Izvēlaties objektu un saglabājat.',
-      'Та же закладка <b>«SH Kadastrs»</b>, что и в «Бюджете». Откройте строение на <b>kadastrs.lv</b> (через Smart-ID), нажмите закладку, подождите, пока считает, и нажмите <b>«Atvērt Mājas lietā»</b>. Выберите объект и сохраните.',
-      'The same <b>«SH Kadastrs»</b> bookmark as in Budget. Open the building on <b>kadastrs.lv</b> (with Smart-ID), press the bookmark, wait while it reads, and press <b>«Atvērt Mājas lietā»</b>. Choose the property and save.')}</p></div>
-    <div class="card" style="margin:0 0 12px"><b style="font-size:16px">${L3('1. Pievienojiet pogu Safari (Mac)', '1. Добавьте кнопку в Safari (Mac)', '1. Add the button to Safari (Mac)')}</b>
-      <ol class="steps" style="margin-top:8px">${L3('<li>Ieslēdziet izlases joslu: <b>Skats → Rādīt izlases joslu</b> (⇧⌘B).</li><li>Ievelciet šo pogu izlases joslā:</li>', '<li>Включите панель избранного: <b>Вид → Показать панель избранного</b> (⇧⌘B).</li><li>Перетащите эту кнопку на панель избранного:</li>', '<li>Turn on the Favorites bar: <b>View → Show Favorites Bar</b> (⇧⌘B).</li><li>Drag this button to the Favorites bar:</li>')}</ol>
-      <p style="margin:10px 0"><a class="bm" id="bm" href="#" onclick="return false" draggable="true">${HOUSE} SH Kadastrs</a></p>
-      <p class="meta">${L3('Ja ievilkt neizdodas: pievienojiet jebkuru lapu izlasei (⌘D), tad <b>Grāmatzīmes → Rediģēt grāmatzīmes</b>, nosaukums «SH Kadastrs», adreses vietā ielīmējiet kodu:', 'Если перетащить не получается: добавьте любую страницу в избранное (⌘D), затем <b>Закладки → Редактировать закладки</b>, название «SH Kadastrs», вместо адреса вставьте код:', 'If dragging does not work: add any page to Favorites (⌘D), then <b>Bookmarks → Edit Bookmarks</b>, name «SH Kadastrs», paste the code instead of the address:')}</p>
+  $('view').innerHTML = `<h1 class="pt">${L3('Kadastra poga (Chrome/Safari)', 'Кнопка кадастра (Chrome/Safari)', 'Cadastre button (Chrome/Safari)')}</h1>
+    <div class="card clay" style="margin:0 0 12px"><b style="font-size:16px">${L3('Kā tas strādā', 'Как это работает', 'How it works')}</b><p style="margin:6px 0 0;font-weight:600;color:var(--ink2);font-size:14px;line-height:1.5">${L3('Pamatdati (būves, stāvi, platības, telpu grupas, zeme, vērtība) Mājas lietā atjaunojas paši no VZD atvērtajiem datiem. Šī grāmatzīme vajadzīga tikai <b>koplietošanas telpu sadalījumam</b> (kāpņu telpas, gaiteņi, pagrabi ar m²), kura atvērtajos datos nav. Tā pati grāmatzīme <b>«Kadastrs export»</b>, kas Budžetā. Atverat būvi <b>kadastrs.lv</b> (ar Smart-ID), nospiežat grāmatzīmi, pagaidāt, kamēr nolasa, un spiežat <b>«Atvērt Mājas lietā»</b>. Izvēlaties objektu un saglabājat.',
+      'Основные данные (строения, этажи, площади, группы помещений, земля, стоимость) в «Деле дома» обновляются сами из открытых данных VZD. Эта закладка нужна только для <b>разбивки общих помещений</b> (лестничные клетки, коридоры, подвалы с м²), которой нет в открытых данных. Та же закладка <b>«Kadastrs export»</b>, что и в «Бюджете». Откройте строение на <b>kadastrs.lv</b> (через Smart-ID), нажмите закладку, подождите, пока считает, и нажмите <b>«Atvērt Mājas lietā»</b>. Выберите объект и сохраните.',
+      'Basic data (buildings, floors, areas, premises groups, land, value) update automatically from VZD open data. This bookmark is only needed for the <b>breakdown of common rooms</b> (stairwells, corridors, basements with m²), which open data does not include. The same <b>«Kadastrs export»</b> bookmark as in Budget. Open the building on <b>kadastrs.lv</b> (with Smart-ID), press the bookmark, wait while it reads, and press <b>«Atvērt Mājas lietā»</b>. Choose the property and save.')}</p></div>
+    <div class="card" style="margin:0 0 12px"><b style="font-size:16px">${L3('1. Pievienojiet pogu pārlūkā (Chrome vai Safari datorā)', '1. Добавьте кнопку в браузер (Chrome или Safari на компьютере)', '1. Add the button to the browser (Chrome or Safari on a computer)')}</b>
+      <ol class="steps" style="margin-top:8px">${L3('<li>Ieslēdziet grāmatzīmju joslu: <b>Chrome</b> — ⌘⇧B (Mac) vai Ctrl+Shift+B (Windows); <b>Safari</b> — Skats → Rādīt izlases joslu (⇧⌘B).</li><li>Ievelciet šo pogu grāmatzīmju joslā:</li>', '<li>Включите панель закладок: <b>Chrome</b> — ⌘⇧B (Mac) или Ctrl+Shift+B (Windows); <b>Safari</b> — Вид → Показать панель избранного (⇧⌘B).</li><li>Перетащите эту кнопку на панель закладок:</li>', '<li>Show the bookmarks bar: <b>Chrome</b> — ⌘⇧B (Mac) or Ctrl+Shift+B (Windows); <b>Safari</b> — View → Show Favorites Bar (⇧⌘B).</li><li>Drag this button to the bookmarks bar:</li>')}</ol>
+      <p style="margin:10px 0"><a class="bm" id="bm" href="#" onclick="return false" draggable="true">${HOUSE} Kadastrs export</a></p>
+      <p class="meta">${L3('Ja ievilkt neizdodas — <b>Chrome</b>: ar labo peli uz grāmatzīmju joslas → <b>Pievienot lapu…</b>, nosaukums «Kadastrs export», URL vietā ielīmējiet kodu. <b>Safari</b>: pievienojiet jebkuru lapu izlasei (⌘D), tad <b>Grāmatzīmes → Rediģēt grāmatzīmes</b> un adreses vietā ielīmējiet kodu:', 'Если перетащить не получается — <b>Chrome</b>: правой кнопкой по панели закладок → <b>Добавить страницу…</b>, название «Kadastrs export», вместо URL вставьте код. <b>Safari</b>: добавьте любую страницу в избранное (⌘D), затем <b>Закладки → Редактировать закладки</b> и вместо адреса вставьте код:', 'If dragging does not work — <b>Chrome</b>: right-click the bookmarks bar → <b>Add page…</b>, name «Kadastrs export», paste the code as the URL. <b>Safari</b>: add any page to Favorites (⌘D), then <b>Bookmarks → Edit Bookmarks</b> and paste the code as the address:')}</p>
       <textarea class="code" id="bmCode" readonly></textarea>
       <div class="chips" style="margin-top:8px"><button id="bmCopy">${L3('Kopēt kodu', 'Копировать код', 'Copy code')}</button></div></div>
-    <div class="card" style="margin:0 0 12px"><b style="font-size:16px">iPhone / iPad</b>
-      <ol class="steps" style="margin-top:8px">${L3('<li>Safari pievienojiet jebkuru lapu grāmatzīmēm.</li><li><b>Grāmatzīmes → Rediģēt</b> → šī grāmatzīme → adresē ielīmējiet kodu (nokopējiet ar pogu augstāk).</li><li>kadastrs.lv lapā atveriet grāmatzīmes un pieskarieties «SH Kadastrs».</li>',
-        '<li>В Safari добавьте любую страницу в закладки.</li><li><b>Закладки → Изменить</b> → эта закладка → в адрес вставьте код (скопируйте кнопкой выше).</li><li>На странице kadastrs.lv откройте закладки и нажмите «SH Kadastrs».</li>',
-        '<li>In Safari, bookmark any page.</li><li><b>Bookmarks → Edit</b> → this bookmark → paste the code into the address (copy it with the button above).</li><li>On the kadastrs.lv page open bookmarks and tap «SH Kadastrs».</li>')}</ol></div>
-    <div class="card"><b style="font-size:16px">${L3('2. Lietošana', '2. Использование', '2. How to use')}</b><ol class="steps" style="margin-top:8px">${L3('<li>kadastrs.lv ar Smart-ID: <b>Meklēt būves</b> → atveriet būvi.</li><li>Spiediet <b>SH Kadastrs</b> — labajā augšā parādās lodziņš, gaidiet «Gatavs ✓».</li><li>Spiediet <b>Atvērt Mājas lietā</b>, pārbaudiet objektu un <b>Saglabāt</b>.</li>',
-        '<li>kadastrs.lv через Smart-ID: <b>Meklēt būves</b> → откройте строение.</li><li>Нажмите <b>SH Kadastrs</b> — справа вверху появится окошко, ждите «Gatavs ✓».</li><li>Нажмите <b>Atvērt Mājas lietā</b>, проверьте объект и <b>Сохранить</b>.</li>',
-        '<li>kadastrs.lv with Smart-ID: <b>Meklēt būves</b> → open the building.</li><li>Press <b>SH Kadastrs</b> — a box appears top right, wait for «Gatavs ✓».</li><li>Press <b>Atvērt Mājas lietā</b>, check the property and <b>Save</b>.</li>')}</ol></div>`;
+    <div class="card" style="margin:0 0 12px"><b style="font-size:16px">${L3('Telefonā (Android Chrome, iPhone Safari)', 'В телефоне (Android Chrome, iPhone Safari)', 'On a phone (Android Chrome, iPhone Safari)')}</b>
+      <ol class="steps" style="margin-top:8px">${L3('<li>Pievienojiet jebkuru lapu grāmatzīmēm un rediģējiet to: nosaukums «Kadastrs export», adresē ielīmējiet kodu (nokopējiet ar pogu augstāk).</li><li><b>Android Chrome</b>: kadastrs.lv lapā adreses joslā ierakstiet «Kadastrs export» un izvēlieties grāmatzīmi no saraksta.</li><li><b>iPhone Safari</b>: kadastrs.lv lapā atveriet grāmatzīmes un pieskarieties «Kadastrs export».</li>',
+        '<li>Добавьте любую страницу в закладки и измените её: название «Kadastrs export», в адрес вставьте код (скопируйте кнопкой выше).</li><li><b>Android Chrome</b>: на странице kadastrs.lv введите в адресной строке «Kadastrs export» и выберите закладку из списка.</li><li><b>iPhone Safari</b>: на странице kadastrs.lv откройте закладки и нажмите «Kadastrs export».</li>',
+        '<li>Bookmark any page and edit it: name «Kadastrs export», paste the code as the address (copy it with the button above).</li><li><b>Android Chrome</b>: on the kadastrs.lv page type «Kadastrs export» in the address bar and pick the bookmark from the list.</li><li><b>iPhone Safari</b>: on the kadastrs.lv page open bookmarks and tap «Kadastrs export».</li>')}</ol></div>
+    <div class="card"><b style="font-size:16px">${L3('2. Lietošana', '2. Использование', '2. How to use')}</b><ol class="steps" style="margin-top:8px">${L3('<li>kadastrs.lv ar Smart-ID: <b>Meklēt būves</b> → atveriet būvi.</li><li>Spiediet <b>Kadastrs export</b> — labajā augšā parādās lodziņš, gaidiet «Gatavs ✓».</li><li>Spiediet <b>Atvērt Mājas lietā</b>, pārbaudiet objektu un <b>Saglabāt</b>.</li>',
+        '<li>kadastrs.lv через Smart-ID: <b>Meklēt būves</b> → откройте строение.</li><li>Нажмите <b>Kadastrs export</b> — справа вверху появится окошко, ждите «Gatavs ✓».</li><li>Нажмите <b>Atvērt Mājas lietā</b>, проверьте объект и <b>Сохранить</b>.</li>',
+        '<li>kadastrs.lv with Smart-ID: <b>Meklēt būves</b> → open the building.</li><li>Press <b>Kadastrs export</b> — a box appears top right, wait for «Gatavs ✓».</li><li>Press <b>Atvērt Mājas lietā</b>, check the property and <b>Save</b>.</li>')}</ol></div>`;
   $('bm').setAttribute('href', BM); $('bmCode').value = BM;
-  $('bm').onclick = (e) => { e.preventDefault(); toast(L3('Ievelciet pogu izlases joslā — nespiediet šeit', 'Перетащите кнопку на панель избранного — не нажимайте здесь', 'Drag the button to the Favorites bar — do not click here')); };
+  $('bm').onclick = (e) => { e.preventDefault(); toast(L3('Ievelciet pogu grāmatzīmju joslā — nespiediet šeit', 'Перетащите кнопку на панель закладок — не нажимайте здесь', 'Drag the button to the bookmarks bar — do not click here')); };
   $('bmCopy').onclick = async () => { try { await navigator.clipboard.writeText(BM); toast(L3('Kods nokopēts', 'Код скопирован', 'Code copied')); } catch (e) { $('bmCode').select(); document.execCommand('copy'); toast(L3('Kods nokopēts', 'Код скопирован', 'Code copied')); } };
 }
 
-/* «SH Kadastrs» poga (tā pati, kas Budžetā) atver #ml/kadastrs=<base64url JSON> */
+/* «Kadastrs export» poga (tā pati, kas Budžetā) atver #ml/kadastrs=<base64url JSON> */
 function kadFromBtn(k) {
   const L = (Array.isArray(k) ? k : [k]).filter(Boolean); if (!L.length) return null;
   const f = L[0], n = (v) => v == null || v === '' ? 0 : +v || 0, sum = (key) => L.reduce((s, x) => s + n(x[key]), 0);
