@@ -487,6 +487,7 @@ async function openObj(a, v) {
     const same = S.obj && S.obj.obj.anorm === a && S.ov === view; S.obj = r; S.ov = view; S.tab = 'list'; render(); if (!same) scrollTo(0, 0); } catch (e) { toast(e.message, 'err'); }
 }
 const goOv = (v) => { S.ov = v; renderObj(); scrollTo(0, 0); };
+const seeAlg = (R) => can('admin') || !!(R.info && R.info.algasRedz);   // Worker: admins visur, darbu vadītājs savos objektos
 const histDone = (R) => (R.hist || []).filter(h => !h.plan && String(h.datums || '') <= new Date().toISOString().slice(0, 10)).sort((a, b) => String(b.datums).localeCompare(String(a.datums)));
 const hLine = (h) => esc(h.name || appN(h.app)) + (h.teksts ? ' · ' + esc(h.teksts) : h.statuss && !h.plan && h.statuss !== 'plan' ? ' · ' + esc(h.statuss) : '');
 function renderObj() {
@@ -523,7 +524,7 @@ function ovHome() {
   const R = S.obj, o = R.obj, s = objStats(R), H = histDone(R), pd = persData(R), ADM = can('admin');
   const sub = [o.vaditajs ? L3('Darbu vadītājs: ', 'Руководитель работ: ', 'Work supervisor: ') + esc(o.vaditajs) : '', R.parts ? L3('Apvienots · ', 'Объединён · ', 'Combined · ') + L3(R.parts.length + ' mājas', PLN(R.parts.length, [], W_HOUSE[1], []), PLN(R.parts.length, [], [], W_HOUSE[2])) : ''].filter(Boolean).join(' · ');
   const kSub = s.uzk ? L3('Uzkopjamā ', 'Убираемая ', 'Cleaning area ') + m2(s.uzk) : (R.kad || (R.parts && R.parts.some(x => x.kad))) ? L3('Kadastra dati ir', 'Данные кадастра есть', 'Cadastre data available') : L3('Kadastra datu vēl nav', 'Данных кадастра ещё нет', 'No cadastre data yet');
-  const pSub = ADM ? [PL3(pd.P.length, W_WRK), pd.sum ? nf(pd.sum) + ' €' : ''].filter(Boolean).join(' · ') : L3('Kas strādā šajā objektā', 'Кто работает на объекте', 'Who works at this property');
+  const pSub = seeAlg(R) ? [PL3(pd.P.length, W_WRK), pd.sum ? nf(pd.sum) + ' €' : ''].filter(Boolean).join(' · ') : L3('Kas strādā šajā objektā', 'Кто работает на объекте', 'Who works at this property');
   const hSub = H[0] ? L3('Pēdējais: ', 'Последняя: ', 'Latest: ') + esc(appN(H[0].app)).toLowerCase() + ' ' + dm(H[0].datums) : L3('Darbu vēl nav', 'Работ ещё нет', 'No jobs yet');
   $('view').innerHTML = `${uBack('back', L3('Visi objekti', 'Все объекты', 'All properties'))}<div><h1 class="u-h1">${esc(o.adrese)}</h1>${sub ? `<p class="u-sub">${sub}</p>` : ''}</div>
     <div class="u-card">${R.parts ? uKv(L3('Mājas', 'Дома', 'Houses'), R.parts.length) : ''}${uKv(L3('Būvgads', 'Год постройки', 'Year built'), s.gads || '')}${uKv(L3('Stāvi', 'Этажи', 'Floors'), s.st || '')}${uKv(L3('Dzīvokļi', 'Квартиры', 'Apartments'), s.dz || '')}</div>
@@ -556,16 +557,16 @@ function ovKadAll() {
 }
 /* 17.4 Personāls un algas */
 function ovPers() {
-  const R = S.obj, d = R.info || {}, pd = persData(R), ADM = can('admin'), dl = d.dl || {};
+  const R = S.obj, d = R.info || {}, pd = persData(R), ADM = can('admin'), SA = seeAlg(R), dl = d.dl || {};
   const need = pd.A.length ? pd.A.map(a => uKv(esc(VT(a.amats || '—')), esc(a.slodze ? VT(a.slodze) : a.alga ? nf(+a.alga) + ' €' : '—'))).join('')
     : [dl.vajag_set ? uKv(L3('Sētnieks', 'Дворник', 'Caretaker'), L3('vajag', 'нужен', 'needed')) : '', dl.vajag_uzk ? uKv(L3('Uzkopēja', 'Уборщица', 'Cleaner'), L3('vajag', 'нужна', 'needed')) : ''].join('');
   $('view').innerHTML = `${subHead(L3('Personāls un algas', 'Персонал и зарплаты', 'Staff and salaries'), L3('Kas strādā šajā objektā', 'Кто работает на объекте', 'Who works at this property'))}
     ${!R.info ? `<div class="u-note bad">${L3('Neizdevās ielādēt — spiediet «Atjaunot»', 'Не удалось загрузить — нажмите «Обновить»', 'Could not load — press «Refresh»')}</div>` : ''}
-    ${ADM ? `<div class="u-card">${pd.P.map(p => `<div class="u-row ml-static"><span class="u-t"><b>${esc(p.vards)}</b><small>${[esc(VT(p.amats || '')), p.a && p.a.slodze ? esc(VT(p.a.slodze)) : '', esc(p.st || '')].filter(Boolean).join(' · ')}</small></span>${p.a && +p.a.alga ? `<span class="u-badge">${nf(+p.a.alga)} €</span>` : ''}</div>`).join('') || '<div class="empty">' + L3('Darbinieku vēl nav', 'Работников ещё нет', 'No workers yet') + '</div>'}</div>`
-      : `<div class="u-note">${L3('Darbinieku vārdus un algas redz administrators.', 'Имена работников и зарплаты видит администратор.', 'Worker names and salaries are visible to the administrator.')}</div>`}
+    ${SA ? `<div class="u-card">${pd.P.map(p => `<div class="u-row ml-static"><span class="u-t"><b>${esc(p.vards)}</b><small>${[esc(VT(p.amats || '')), p.a && p.a.slodze ? esc(VT(p.a.slodze)) : '', esc(p.st || '')].filter(Boolean).join(' · ')}</small></span>${p.a && +p.a.alga ? `<span class="u-badge">${nf(+p.a.alga)} €</span>` : ''}</div>`).join('') || '<div class="empty">' + L3('Darbinieku vēl nav', 'Работников ещё нет', 'No workers yet') + '</div>'}</div>`
+      : `<div class="u-note">${L3('Darbinieku vārdus un algas redz administrators un šī objekta darbu vadītājs.', 'Имена работников и зарплаты видят администратор и руководитель работ этого объекта.', 'Worker names and salaries are visible to the administrator and this property\'s work supervisor.')}</div>`}
     ${need ? `<div class="u-card"><p class="u-cap">${L3('Objektā vajag', 'На объекте нужно', 'Needed at property')}</p>${need}</div>` : ''}
-    ${ADM ? `<div class="u-big"><small>${L3('Algas mēnesī kopā', 'Зарплаты в месяц всего', 'Monthly salaries total')}</small><b>${nf(pd.sum)} €</b></div>
-      <div class="u-foot"><button class="u-btn line" id="pEd">${SVG(IC.edit)}${L3('Labot amatus un algas', 'Изменить должности и зарплаты', 'Edit positions and salaries')}</button></div>` : ''}`;
+    ${SA ? `<div class="u-big"><small>${L3('Algas mēnesī kopā', 'Зарплаты в месяц всего', 'Monthly salaries total')}</small><b>${nf(pd.sum)} €</b></div>${ADM ? `
+      <div class="u-foot"><button class="u-btn line" id="pEd">${SVG(IC.edit)}${L3('Labot amatus un algas', 'Изменить должности и зарплаты', 'Edit positions and salaries')}</button></div>` : ''}` : ''}`;
   if ($('pEd')) $('pEd').onclick = () => { S.edJump = 'oAlg'; goOv('edit'); };
 }
 /* 17.5 Darbu vēsture */
