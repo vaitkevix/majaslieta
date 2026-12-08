@@ -662,8 +662,8 @@ function vzdCands(R) {
       <div class="ml-vzdb"><button class="u-btn green" data-vc="${i}" data-ok="1">${SVG(IC.check)}${L3('Apstiprināt', 'Подтвердить', 'Confirm')}</button><button class="u-btn line" data-vc="${i}" data-ok="0">${L3('Nē', 'Нет', 'No')}</button></div>`; }).join('')}</div>`;
 }
 function vzdAdm() {
-  if (!can('admin')) return '';
   const v = (S.D && S.D.vzdInfo) || {}, run = v.st === 'run';
+  if (!can('admin') || v.off) return '';   // Workerī izslēgts (bezmaksas plāns) — dati nāk no ārēja palaidēja
   const sub = run ? L3('Notiek: solis ', 'Идёт: шаг ', 'Running: step ') + (v.step || 0) + ' / ' + (v.of || '…') : v.finished ? L3('Pēdējoreiz ', 'Последний раз ', 'Last run ') + esc(v.finished) + ' · ' + L3(v.obj + ' objekti', v.obj + ' объектов', v.obj + ' properties') + (v.kand ? ' · ' + L3('jāapstiprina ', 'подтвердить ', 'to confirm ') + v.kand : '') : L3('Ceturtdienās automātiski', 'Автоматически по четвергам', 'Automatically on Thursdays');
   return uRow('id="vzdRun"', L3('Atjaunot no VZD tagad', 'Обновить из VZD сейчас', 'Update from VZD now'), sub + (v.err ? ' · ' + esc(v.err) : ''));
 }
