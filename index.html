@@ -14,7 +14,7 @@
 <script src="https://vaitkevix.cloud/sh/ui/sh-i18n.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://vaitkevix.cloud/sh/ui/sh-ui.css?v=1">
+<link rel="stylesheet" href="https://vaitkevix.cloud/sh/ui/sh-ui.css?v=2">
 <!-- SH | Mājas lieta — kadastra dati (no kadastrs.lv ar Safari pogu), dokumenti un visu lietotņu darbu vēsture vienuviet. © VAITKEVIX -->
 <style>
 :root{--r-base:14px;--r-xs:calc(var(--r-base)*.5);--r-sm:calc(var(--r-base)*.72);--r-md:var(--r-base);--r-lg:calc(var(--r-base)*1.43);--r-xl:calc(var(--r-base)*2);--r-pill:999px}/*SH rādiusi: maini --r-base*/
@@ -220,6 +220,47 @@ select.u-input.on{border-color:var(--u-brand);box-shadow:inset 0 0 0 1px var(--u
 .gate .pill.big{min-height:60px;font-size:18px}
 .empty{color:var(--u-ink-3)}
 
+/* v3: ikonas, karte, dators */
+.ml-apps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.u-tile.ml-at{border-radius:28%}.u-tile.ml-at svg{width:58%;height:58%;stroke-width:1.9}
+.ml-more{font:800 12px/1 var(--u-font);color:var(--u-ink-3)}
+.ml-svcrow .ml-apps{margin-top:10px;gap:8px}
+.ml-parv{margin-top:2px}
+.ml-kpis .u-kpi b{font-variant-numeric:tabular-nums}
+.ml-map{position:relative;display:block;overflow:hidden;border-radius:16px;border:1px solid var(--u-line);background:var(--u-field);text-decoration:none}
+.ml-map img{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none}
+html[data-theme=dark] .ml-map img{filter:brightness(.62) contrast(1.15) saturate(.7)}
+.ml-map .pin{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--u-brand);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.ml-mapl{position:absolute;right:10px;bottom:10px;padding:6px 10px;border-radius:8px;background:var(--u-surf);color:var(--u-ink);font:800 13px/1 var(--u-font);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.ml-jr{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--u-line)}
+.u-cap+.ml-jr,.u-card>.ml-jr:first-child{border-top:0}
+.ml-jr .tx{flex:1;min-width:0}.ml-jr .tx b{display:block;font:700 15px/1.35 var(--u-font);overflow-wrap:anywhere}
+.ml-jr .tx small{display:block;margin-top:2px;font:500 13px/1.35 var(--u-font);color:var(--u-ink-3)}
+.ml-jr.plan{opacity:.6}
+.ml-jr .th{flex:none}.ml-jr .th img{width:52px;height:52px;border-radius:10px;object-fit:cover;display:block;background:var(--u-field)}
+.ml-jr .ph{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ml-jr .ph img{width:76px;height:76px;border-radius:10px;object-fit:cover;display:block;background:var(--u-field)}
+.ml-sbtn.dk{background:var(--u-dark);color:var(--u-on-dark);border-color:var(--u-dark);min-height:44px}
+.ml-ctl{display:flex;flex-direction:column;gap:14px}
+@media(min-width:900px){
+  .ml-wrap.u-wrap{max-width:1196px}
+  .ml-ctl{flex-direction:row;align-items:center}.ml-ctl .ml-search{flex:1}.ml-ctl .u-seg{flex:none;width:440px}
+  .ml-dkpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .ml-dkpis .u-kpi{text-align:left;cursor:pointer;font:inherit;color:inherit}.ml-dkpis .u-kpi:hover{border-color:var(--u-brand)}
+  .ml-tw{padding:0 4px;overflow-x:auto}
+  .ml-tb{width:100%;border-collapse:collapse;font:600 15px/1.3 var(--u-font)}
+  .ml-tb th{text-align:left;font:800 13px/1.3 var(--u-font);color:var(--u-ink-3);padding:14px 12px 10px;white-space:nowrap}
+  .ml-tb td{padding:12px;border-top:1px solid var(--u-line);vertical-align:middle}
+  .ml-tb td b{display:block;font:800 16px/1.3 var(--u-font)}.ml-tb td small{display:block;font:500 13px/1.3 var(--u-font);color:var(--u-ink-3)}
+  .ml-tb td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ml-tb td .ml-apps{margin:0;flex-wrap:nowrap}
+  .ml-tb tbody tr{cursor:pointer}.ml-tb tbody tr:hover td{background:var(--u-field)}.ml-tb tbody tr:focus-visible{outline:2px solid var(--u-brand);outline-offset:-2px}
+  .ml-tb tr.on td{background:var(--u-ok-bg)}.ml-tb td.ck{width:44px}
+  .ml-ls{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .mut{color:var(--u-ink-3)}
+  .ml-dgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr);gap:24px;align-items:start}
+  .ml-dhead .u-h1{font-size:32px}.ml-dhead .ml-map{margin-top:16px}
+  .ml-dgrid .ml-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 /* Visi kadastra dati */
 .ml-h2{margin:6px 0 -4px;font:800 13px/1.3 var(--u-font);color:var(--u-ink-3);text-transform:none;display:flex;align-items:baseline;gap:8px;justify-content:space-between}
 .ml-h2 small{font:700 13px/1.3 var(--u-font);color:var(--u-ink-3);font-variant-numeric:tabular-nums}
@@ -355,7 +396,7 @@ function render() {
 }
 
 /* ---------- Figma 17 · Mājas lieta (Portāls v2): saraksts → objekts → Kadastrs / Personāls / Vēsture / Dokumenti ---------- */
-const SVG = (d, c) => `<svg${c ? ' class="' + c + '"' : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const SVG = (d, c) => `<svg${c ? ' class="' + c + '"' : ''} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IC = { back: '<path d="M15 5l-7 7 7 7"/>', chev: '<path d="M9 6l6 6-6 6"/>', plus: '<path d="M12 5v14M5 12h14"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
   more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>', refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
   house: '<path d="M4.5 10.5 12 4l7.5 6.5"/><path d="M6.2 9.2V20h11.6V9.2"/><path d="M10 20v-4.5h4V20"/>', filter: '<path d="M4 6h16M7 12h10M10 18h4"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -428,25 +469,27 @@ function renderList() {
     const m = P ? [L3(P.length + ' ' + (P.length === 1 ? 'māja' : 'mājas'), PLN(P.length, [], W_HOUSE[1], []), PLN(P.length, [], [], W_HOUSE[2])), b.gads || ''] : [b.st ? b.st + L3(' st.', ' эт.', ' fl.') : '', b.dz ? b.dz + L3(' dz.', ' кв.', ' apt.') : '', b.gads || ''];
     return m.filter(Boolean).join(' · ') || esc(o.vaditajs || o.grupa || ''); };
   const row = (o) => { const on = sel && S.sel.has(o.anorm), P = PT[o.anorm];
-    return `<button class="u-row ml-orow${on ? ' on' : ''}" data-a="${esc(o.anorm)}"${sel ? ` aria-pressed="${on}"` : ''}>${sel ? `<span class="ml-ck">${on ? SVG(IC.check) : ''}</span>` : ''}<span class="u-t"><b>${esc(o.adrese)}</b><small>${sub(o)}</small></span>${P ? `<span class="u-badge info">${L3('Apvienots', 'Объединён', 'Combined')}</span>` : bStats(o).kad ? `<span class="u-badge ok">${L3('Kadastrs', 'Кадастр', 'Cadastre')}</span>` : ''}</button>`; };
+    return `<button class="u-row ml-orow${on ? ' on' : ''}" data-a="${esc(o.anorm)}"${sel ? ` aria-pressed="${on}"` : ''}>${sel ? `<span class="ml-ck">${on ? SVG(IC.check) : ''}</span>` : ''}<span class="u-t"><b>${esc(o.adrese)}</b><small>${sub(o)}</small>${appsHtml(svcApps(sv(o)), 22, 5)}</span>${P ? `<span class="u-badge info">${L3('Apvienots', 'Объединён', 'Combined')}</span>` : bStats(o).kad ? `<span class="u-badge ok">${L3('Kadastrs', 'Кадастр', 'Cadastre')}</span>` : ''}</button>`; };
   const SEG = [['all', L3('Visi', 'Все', 'All')], ['mine', L3('Mani', 'Мои', 'Mine')], ['nokad', L3('Bez kadastra', 'Без кадастра', 'No cadastre')]];
   const n = S.sel.size;
   $('view').innerHTML = `${isTop() ? `<a class="u-back" href="https://vaitkevix.cloud/sh/">${SVG(IC.back)}<span>${L3('Lietotnes', 'Приложения', 'Apps')}</span></a>` : ''}
     <div class="u-head"><span class="u-tile" data-app="ml">${SVG(IC.house)}</span><div class="ml-ht"><h1>${L3('Mājas lieta', 'Дело дома', 'Building file')}</h1><p>${L.length === O.length ? PL3(O.length, W_OBJ) : L3(L.length + ' no ' + O.length + ' objektiem', L.length + ' из ' + PLN(O.length, [], W_OBJG[1], []), L.length + ' of ' + PLN(O.length, [], [], W_OBJ[2]))}</p></div>
-      <button class="ml-ib" id="btnMenu" aria-label="${L3('Vairāk iespēju', 'Ещё', 'More options')}" aria-haspopup="dialog">${SVG(IC.more)}</button></div>
-    <label class="ml-search">${SVG(IC.search)}<input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="${L3('Adrese, vadītājs vai kadastra nr.', 'Адрес, руководитель или кадастр. №', 'Address, supervisor or cadastre no.')}" value="${esc(S.q)}" aria-label="${L3('Meklēt', 'Поиск', 'Search')}"></label>
-    <div class="u-seg" id="oSeg" role="group" aria-label="${L3('Rādīt', 'Показать', 'Show')}">${SEG.map(([k, l]) => `<button data-seg="${k}" aria-pressed="${seg === k}">${l}</button>`).join('')}</div>
+      ${WIDE && ADM && !sel ? `<button class="ml-sbtn dk" id="oNew">${SVG(IC.plus)}${L3('Jauns objekts', 'Новый объект', 'New property')}</button>` : ''}<button class="ml-ib" id="btnMenu" aria-label="${L3('Vairāk iespēju', 'Ещё', 'More options')}" aria-haspopup="dialog">${SVG(IC.more)}</button></div>
+    ${WIDE ? listWideK() : ''}<div class="ml-ctl"><label class="ml-search">${SVG(IC.search)}<input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="${L3('Adrese, vadītājs vai kadastra nr.', 'Адрес, руководитель или кадастр. №', 'Address, supervisor or cadastre no.')}" value="${esc(S.q)}" aria-label="${L3('Meklēt', 'Поиск', 'Search')}"></label>
+    <div class="u-seg" id="oSeg" role="group" aria-label="${L3('Rādīt', 'Показать', 'Show')}">${SEG.map(([k, l]) => `<button data-seg="${k}" aria-pressed="${seg === k}">${l}</button>`).join('')}</div></div>
     ${nF ? `<div class="ml-fnote"><button id="fOpen">${SVG(IC.filter)}${L3('Filtri', 'Фильтры', 'Filters')}: ${nF}</button><button id="fClr">${L3('Notīrīt', 'Сбросить', 'Clear')}</button></div>` : ''}
     ${sel ? `<div class="u-note">${L3('Atzīmējiet objektus — apakšā izvēlieties, ko darīt', 'Отметьте объекты — внизу выберите действие', 'Select properties — choose the action below')}${n ? ' · ' + n : ''}</div>` : ''}
-    <div class="u-card" id="oList">${L.slice(0, 400).map(row).join('') || '<div class="empty">' + L3('Nekas nav atrasts', 'Ничего не найдено', 'Nothing found') + '</div>'}</div>
+    ${WIDE ? listWide(L) : `<div class="u-card" id="oList">${L.slice(0, 400).map(row).join('') || '<div class="empty">' + L3('Nekas nav atrasts', 'Ничего не найдено', 'Nothing found') + '</div>'}</div>`}
     ${L.length > 400 ? `<p class="u-copy">${L3('Rādīti pirmie 400 — precizējiet meklēšanu', 'Показаны первые 400 — уточните поиск', 'First 400 shown — refine the search')}</p>` : ''}
     ${sel ? `<div class="u-foot"><div class="u-btns"><button class="u-btn line" id="selAll">${L3('Visi redzamie', 'Все видимые', 'All visible')}</button><button class="u-btn line" id="selDone">${L3('Beigt', 'Готово', 'Done')}</button></div>
         <div class="u-btns"><button class="u-btn${n >= 2 ? '' : ' soft'}" id="selJoin" ${n >= 2 ? '' : 'disabled'}>${SVG(IC.join)}${L3('Apvienot', 'Объединить', 'Combine')}${n >= 2 ? ' (' + n + ')' : ''}</button><button class="u-btn" id="selBulk">${L3('Mainīt', 'Изменить', 'Change')} · ${n || L.length}</button></div></div>`
-      : ADM ? `<div class="u-foot"><button class="u-btn" id="oNew">${SVG(IC.plus)}${L3('Jauns objekts', 'Новый объект', 'New property')}</button></div>` : ''}`;
+      : ADM && !WIDE ? `<div class="u-foot"><button class="u-btn" id="oNew">${SVG(IC.plus)}${L3('Jauns objekts', 'Новый объект', 'New property')}</button></div>` : ''}`;
   const qi = $('q'); qi.oninput = () => { S.q = qi.value; const p = qi.selectionStart; renderList(); const nq = $('q'); nq.focus(); nq.setSelectionRange(p, p); };
+  $('view').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; if (k === 'all') { S.seg = 'all'; S.F = {}; S.q = ''; } else if (k === 'nokad') S.seg = 'nokad'; else if (k === 'comb') S.F.ap = 'c'; else S.F.v = '-'; renderList(); });
   $('oSeg').onclick = (e) => { const b = e.target.closest('[data-seg]'); if (b) { S.seg = b.dataset.seg; renderList(); } };
   $('oList').onclick = (e) => { const b = e.target.closest('[data-a]'); if (!b) return;
     if (sel) { const a = b.dataset.a; S.sel.has(a) ? S.sel.delete(a) : S.sel.add(a); const y = scrollY; renderList(); scrollTo(0, y); } else openObj(b.dataset.a, 'home'); };
+  $('oList').onkeydown = (e) => { if (e.key === 'Enter') { const b = e.target.closest('[data-a]'); if (b) b.click(); } };
   $('btnMenu').onclick = listMenu;
   if ($('fOpen')) $('fOpen').onclick = filtSheet;
   if ($('fClr')) $('fClr').onclick = () => { S.F = {}; renderList(); };
@@ -548,29 +591,139 @@ function persData(R) {
   return { P, A, sum: A.reduce((s, a) => s + (+a.alga || 0), 0) };
 }
 function ovHome() {
+  if (WIDE) return ovHomeWide();
   const R = S.obj, o = R.obj, s = objStats(R), H = histDone(R), pd = persData(R), ADM = can('admin');
   const sub = [o.vaditajs ? L3('Darbu vadītājs: ', 'Руководитель работ: ', 'Work supervisor: ') + esc(o.vaditajs) : '', R.parts ? L3('Apvienots · ', 'Объединён · ', 'Combined · ') + L3(R.parts.length + ' mājas', PLN(R.parts.length, [], W_HOUSE[1], []), PLN(R.parts.length, [], [], W_HOUSE[2])) : ''].filter(Boolean).join(' · ');
   const kSub = s.uzk ? L3('Uzkopjamā ', 'Убираемая ', 'Cleaning area ') + m2(s.uzk) : (R.kad || (R.parts && R.parts.some(x => x.kad))) ? L3('Kadastra dati ir', 'Данные кадастра есть', 'Cadastre data available') : L3('Kadastra datu vēl nav', 'Данных кадастра ещё нет', 'No cadastre data yet');
   const pSub = seeAlg(R) ? [PL3(pd.P.length, W_WRK), pd.sum ? nf(pd.sum) + ' €' : ''].filter(Boolean).join(' · ') : L3('Kas strādā šajā objektā', 'Кто работает на объекте', 'Who works at this property');
   const hSub = H[0] ? L3('Pēdējais: ', 'Последняя: ', 'Latest: ') + esc(appN(H[0].app)).toLowerCase() + ' ' + dm(H[0].datums) : L3('Darbu vēl nav', 'Работ ещё нет', 'No jobs yet');
-  $('view').innerHTML = `${uBack('back', L3('Visi objekti', 'Все объекты', 'All properties'))}<div><h1 class="u-h1">${esc(o.adrese)}</h1>${sub ? `<p class="u-sub">${sub}</p>` : ''}</div>
-    <div class="u-card">${R.parts ? uKv(L3('Mājas', 'Дома', 'Houses'), R.parts.length) : ''}${uKv(L3('Būvgads', 'Год постройки', 'Year built'), s.gads || '')}${uKv(L3('Stāvi', 'Этажи', 'Floors'), s.st || '')}${uKv(L3('Dzīvokļi', 'Квартиры', 'Apartments'), s.dz || '')}</div>
+  $('view').innerHTML = `${uBack('back', L3('Visi objekti', 'Все объекты', 'All properties'))}<div><h1 class="u-h1">${esc(o.adrese)}</h1>${sub ? `<p class="u-sub">${sub}</p>` : ''}${headMeta(R)}</div>
+    ${kpiHtml(s)}${(() => { const c = objCoord(R); return c ? mapHtml(c[0], c[1], 150) : ''; })()}
     <div class="u-card" id="oNav">${uRow('data-ov="kad"', L3('Kadastrs un platības', 'Кадастр и площади', 'Cadastre and areas'), kSub)}${uRow('data-ov="pers"', L3('Personāls un algas', 'Персонал и зарплаты', 'Staff and salaries'), pSub)}
       ${uRow('data-ov="hist"', L3('Darbu vēsture', 'История работ', 'Job history'), hSub)}${uRow('data-ov="doc"', L3('Dokumenti', 'Документы', 'Documents'), R.docs.length ? PL3(R.docs.length, W_FILE) : L3('Vēl nav', 'Пока нет', 'None yet'))}
       ${uRow('data-ov="edit"', ADM ? L3('Labot objektu', 'Изменить объект', 'Edit property') : L3('Objekta dati', 'Данные объекта', 'Property details'), ADM ? L3('Adrese, vadītājs, grupa, pakalpojumi, Darba laiks, pārvaldnieks', 'Адрес, руководитель, группа, услуги, рабочее время, управляющий', 'Address, supervisor, group, services, working time, manager') : L3('Piekļuve, pakalpojumi, karte', 'Доступ, услуги, карта', 'Access, services, map'))}</div>
-    ${H.length ? `<div class="u-card"><p class="u-cap">${L3('Pēdējie darbi', 'Последние работы', 'Latest jobs')}</p>${H.slice(0, 3).map(h => `<div class="ml-hr"><span class="d">${dm(h.datums)}</span><span class="tx">${hLine(h)}</span></div>`).join('')}</div>` : ''}`;
+    ${H.length ? `<div class="u-card"><p class="u-cap">${L3('Pēdējie darbi', 'Последние работы', 'Latest jobs')}</p>${H.slice(0, 3).map(h => jobRow(h, false)).join('')}</div>` : ''}`;
   $('oNav').onclick = (e) => { const b = e.target.closest('[data-ov]'); if (b) goOv(b.dataset.ov); };
 }
+/* ---------- v3: lietotņu ikonas, karte, datora izkārtojums (portāla GLY zīmes, u-tile krāsas no sh-ui.css) ---------- */
+const GLY = { aizv: '<path d="M17 2.5l3.5 3.5L17 9.5"/><path d="M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5"/><path d="M7 21.5L3.5 18 7 14.5"/><path d="M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5"/>',
+  izv: '<path d="M14 16.5V6H2.5v10.5h2"/><path d="M14 9.5h4l3.5 4v3h-2"/><path d="M9.3 16.5h5.4"/><circle cx="7" cy="16.8" r="2.3"/><circle cx="17" cy="16.8" r="2.3"/>',
+  kais: '<path d="M12 12V2.5M12 7.25 9.88 5.13M12 7.25l2.12-2.12M12 12 3.77 7.25M12 12l-8.23 4.75M12 12v9.5M12 12l8.23 4.75M12 12l8.23-4.75"/>',
+  pl: '<path d="M3 20h18"/><path d="M6 20c0-5 1-9 3-12M10 20c0-4 1-7 3-9M14 20c0-3 1-6 4-8"/>', logi: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v18M4 12h16"/>',
+  sniegs: '<path d="M5 17V10h7l2 3h5v4"/><path d="M12 10V6h3l2 7"/><circle cx="8" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/><path d="M10 17.5h4.5"/><path d="M2.5 9.5v9"/>',
+  darz: '<path d="M12 21v-8"/><path d="M12 13c0-4 3-7 8-7 0 5-3 7-8 7z"/><path d="M12 15.5c0-3-2.5-5-7-5 0 4 2.5 5 7 5z"/>', stav: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9.5 17V7h3.5a3 3 0 0 1 0 6H9.5"/>',
+  dl: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', ml: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11.5h14V9"/><path d="M9.5 20.5v-5h5v5"/>' };
+const SVC2APP = { sniegs: 'sniegs', zale: 'pl', logi: 'logi', darz: 'darz', pazemes: 'stav' };
+const aTile = (app, sz) => `<span class="u-tile ml-at" data-app="${app}" style="width:${sz}px;height:${sz}px" title="${esc(appN(app))}" role="img" aria-label="${esc(appN(app))}">${SVG(GLY[app] || IC.house)}</span>`;
+const svcApps = (flags) => SVC_ORD.filter(k => flags && flags[k]).map(k => SVC2APP[k]);
+const appsHtml = (A, sz, max) => A.length ? `<span class="ml-apps">${A.slice(0, max || 9).map(a => aTile(a, sz)).join('')}${A.length > (max || 9) ? `<span class="ml-more">+${A.length - (max || 9)}</span>` : ''}</span>` : '';
+const isWide = () => matchMedia('(min-width:900px)').matches;
+let WIDE = isWide(); addEventListener('resize', () => { const w = isWide(); if (w !== WIDE) { WIDE = w; if (S.D && !$('sheetBg')) render(); } });
+const objLast = (o) => { const LS = S.D.last || {}, P = (S.D.parts || {})[o.anorm]; let r = LS[o.anorm] || null;
+  (P || []).forEach(x => { const y = LS[x.anorm]; if (y && (!r || y.d > r.d)) r = y; }); return r; };
+/* Statiska karte no OSM flīzēm (tās pašas, ko Leaflet kartē); klikšķis — Google Maps */
+function mapHtml(lat, lng, h) {
+  lat = +lat; lng = +lng; if (!lat || !lng) return '';
+  const z = 16, n = 2 ** z, xt = (lng + 180) / 360 * n, r = lat * Math.PI / 180, yt = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n;
+  const x0 = Math.floor(xt), y0 = Math.floor(yt), fx = Math.round((xt - x0) * 256), fy = Math.round((yt - y0) * 256); let t = '';
+  for (let dx = -3; dx <= 3; dx++) for (let dy = -1; dy <= 1; dy++) t += `<img src="https://tile.openstreetmap.org/${z}/${x0 + dx}/${y0 + dy}.png" alt="" loading="lazy" decoding="async" style="left:calc(50% + ${dx * 256 - fx}px);top:calc(50% + ${dy * 256 - fy}px)">`;
+  return `<a class="ml-map" style="height:${h || 150}px" href="https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lng.toFixed(6)}" target="_blank" rel="noopener" aria-label="${L3('Atvērt kartē', 'Открыть на карте', 'Open in maps')}">${t}<span class="pin"></span><span class="ml-mapl">${L3('Atvērt kartē', 'Открыть на карте', 'Open in maps')} ›</span></a>`;
+}
+const objCoord = (R) => { const o = R.obj; if (+o.lat && +o.lng) return [o.lat, o.lng]; const p = (R.parts || []).find(x => +x.lat && +x.lng); return p ? [p.lat, p.lng] : null; };
+const objAppsR = (R) => { const d = R.info || {}, A = svcApps(d.svc || (S.D.svc || {})[R.obj.anorm]); if (d.dl && d.dl.kods) A.push('dl'); return A; };
+/* Galvas papildu rindas: pārvaldnieks, pakalpojumu ikonas */
+const headMeta = (R) => { const d = R.info || {}, A = objAppsR(R);
+  return `${d.parv ? `<p class="u-sub ml-parv">${L3('Pārvaldnieks: ', 'Управляющий: ', 'Property manager: ') + esc(d.parv)}</p>` : ''}${A.length ? `<div class="ml-svcrow">${appsHtml(A, 32)}</div>` : ''}`; };
+const kpiHtml = (s) => `<div class="u-kpis ml-kpis">${[[L3('Būvgads', 'Год постройки', 'Year built'), s.gads || '—'], [L3('Stāvi', 'Этажи', 'Floors'), s.st || '—'], [L3('Dzīvokļi', 'Квартиры', 'Apartments'), s.dz || '—'], [L3('Uzkopjamā, m²', 'Убираемая, m²', 'Cleaning area, m²'), s.uzk ? nf(Math.round(s.uzk)) : '—']]
+  .map(([k, v]) => `<div class="u-kpi"><small>${k}</small><b>${v}</b></div>`).join('')}</div>`;
+/* Darba rinda: ikona, datums, teksts, sīktēls */
+const jobRow = (h, many) => { const f = (h.foto || []).filter(Boolean);
+  return `<div class="ml-jr${h.plan ? ' plan' : ''}">${aTile(h.app, 32)}<span class="tx"><b>${hLine(h)}</b><small>${[dmy(h.datums), h.part ? esc(h.part) : '', h.kas ? esc(h.kas) : '', h.plan ? L3('plānots', 'запланировано', 'planned') : ''].filter(Boolean).join(' · ')}</small>
+    ${many && f.length > 1 ? `<span class="ph">${f.slice(0, 6).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u.replace('sz=w1600', 'sz=w300'))}" alt="${L3('Bilde', 'Фото', 'Photo')}" loading="lazy" decoding="async"></a>`).join('')}</span>` : ''}</span>
+    ${(!many || f.length === 1) && f[0] ? `<a class="th" href="${esc(f[0])}" target="_blank" rel="noopener"><img src="${esc(f[0].replace('sz=w1600', 'sz=w300'))}" alt="${L3('Bilde', 'Фото', 'Photo')}" loading="lazy" decoding="async"></a>` : ''}</div>`; };
+/* Kadastra kartīte (17.3 saturs) */
+function kadCard(R) {
+  const s = objStats(R), k = R.kad;
+  return `<div class="u-card">${R.parts ? '' : uKv(L3('Kadastra apz.', 'Кадастр. обозн.', 'Cadastre no.'), esc(s.apz || (k && k.kad_nr) || ''))}${uKv(L3('Būvgads', 'Год постройки', 'Year built'), s.gads || '')}${uKv(L3('Stāvi', 'Этажи', 'Floors'), s.st || '')}${uKv(L3('Dzīvokļi', 'Квартиры', 'Apartments'), s.dz || '')}
+      ${uKv(L3('Uzkopjamā platība', 'Убираемая площадь', 'Cleaning area'), m2(s.uzk))}${uKv(L3('Koplietošanas platība', 'Площадь общего пользования', 'Common area'), m2(s.kopl))}${uKv(L3('Kāpņu telpas', 'Лестничные клетки', 'Stairwells'), s.kap || '')}
+      ${uKv(L3('Balkoni', 'Балконы', 'Balconies'), s.balk || '')}${uKv(L3('Terases', 'Террасы', 'Terraces'), s.ter || '')}${uKv(L3('Novietnes', 'Стоянки', 'Parking spaces'), s.nov || '')}${uKv(L3('Zemes gabals', 'Земельный участок', 'Land plot'), m2(s.zeme))}</div>`;
+}
+const partsCard = (R) => R.parts ? `<div class="u-card" id="kParts"><p class="u-cap">${L3('Mājas', 'Дома', 'Houses')}</p>${R.parts.map(x => { const t = x.kad ? kadStats(x.kad) : null;
+  return uRow(x.anorm ? `data-pa="${esc(x.anorm)}"` : 'disabled', esc(x.adrese), t ? [t.dz ? t.dz + L3(' dz.', ' кв.', ' apt.') : '', t.gads || '', m2(t.uzk)].filter(Boolean).join(' · ') : x.anorm ? L3('Kadastra datu vēl nav', 'Данных кадастра ещё нет', 'No cadastre data yet') : L3('nav objektu sarakstā', 'нет в списке объектов', 'not in property list'), x.anorm ? null : ''); }).join('')}</div>` : '';
+const docRows = (R) => R.docs.map(d => uRow(`data-doc="${esc(d.id)}"`, esc(d.nosaukums.replace(/\.[a-z0-9]{2,4}$/i, '')), [(String(d.nosaukums).split('.').pop() || '').slice(0, 4).toUpperCase(), dmy(String(d.laiks || '').slice(0, 10)), kb(d.izmers)].filter(Boolean).join(' · '), `<span class="u-badge">${esc(d.tips || L3('Cits', 'Другое', 'Other'))}</span>`)).join('') || '<div class="empty">' + L3('Dokumentu vēl nav', 'Документов ещё нет', 'No documents yet') + '</div>';
+function persCard(R) {
+  const pd = persData(R);
+  return `<div class="u-card">${pd.P.map(p => `<div class="u-row ml-static"><span class="u-t"><b>${esc(p.vards)}</b><small>${[esc(VT(p.amats || '')), p.a && p.a.slodze ? esc(VT(p.a.slodze)) : '', esc(p.st || '')].filter(Boolean).join(' · ')}</small></span>${p.a && +p.a.alga ? `<span class="u-badge">${nf(+p.a.alga)} €</span>` : ''}</div>`).join('') || '<div class="empty">' + L3('Darbinieku vēl nav', 'Работников ещё нет', 'No workers yet') + '</div>'}</div>`;
+}
+function needCard(R) {
+  const d = R.info || {}, pd = persData(R), dl = d.dl || {};
+  const need = pd.A.length ? pd.A.map(a => uKv(esc(VT(a.amats || '—')), esc(a.slodze ? VT(a.slodze) : a.alga ? nf(+a.alga) + ' €' : '—'))).join('')
+    : [dl.vajag_set ? uKv(L3('Sētnieks', 'Дворник', 'Caretaker'), L3('vajag', 'нужен', 'needed')) : '', dl.vajag_uzk ? uKv(L3('Uzkopēja', 'Уборщица', 'Cleaner'), L3('vajag', 'нужна', 'needed')) : ''].join('');
+  return need ? `<div class="u-card"><p class="u-cap">${L3('Objektā vajag', 'На объекте нужно', 'Needed at property')}</p>${need}</div>` : '';
+}
+function bindDocs(R) {
+  const l = $('dList'); if (!l) return; const ED = can('vaditajs');
+  l.onclick = (e) => { const b = e.target.closest('[data-doc]'); if (!b) return; const d = R.docs.find(x => x.id === b.dataset.doc); if (!d) return;
+    if (!ED) return openDoc(d.id, d);
+    sheet(`<div class="hd"><h3>${esc(d.nosaukums)}</h3>${X()}</div><p class="hint">${esc(d.tips)} · ${kb(d.izmers)} · ${esc(d.laiks)}${d.pievienoja ? ' · ' + esc(d.pievienoja) : ''}</p>
+      <div class="ml-col"><button class="u-btn" id="dO">${SVG(IC.doc)}${L3('Atvērt', 'Открыть', 'Open')}</button><button class="u-btn red" id="dD">${L3('Noņemt no mājas lietas', 'Убрать из дела дома', 'Remove from the building file')}</button></div>`);
+    $('dO').onclick = () => { closeSheet(); openDoc(d.id, d); };
+    $('dD').onclick = async () => { if (!confirm(L3('Noņemt dokumentu no mājas lietas?', 'Убрать документ из дела дома?', 'Remove the document from the building file?'))) return;
+      try { await call('docDel', { id: d.id }); closeSheet(); await openObj(R.obj.anorm); toast(L3('Noņemts', 'Убрано', 'Removed')); } catch (er) { toast(er.message, 'err'); } }; };
+  if ($('dAdd')) $('dAdd').onclick = () => {
+    sheet(`<div class="hd"><h3>${L3('Pievienot dokumentu', 'Добавить документ', 'Add document')}</h3>${X()}</div>
+      <label class="u-field" style="margin-bottom:12px"><span>${L3('Dokumenta veids', 'Тип документа', 'Document type')}</span><select class="u-input" id="dKind">${S.D.kinds.map(x => `<option>${esc(x)}</option>`).join('')}</select></label>
+      <label class="u-btn" style="cursor:pointer">${SVG(IC.plus)}${L3('Izvēlēties failu', 'Выбрать файл', 'Choose file')}<input id="dFile" type="file" accept="application/pdf,image/*,.doc,.docx,.xls,.xlsx" multiple hidden></label>
+      <p class="hint" style="margin-top:10px">${L3('PDF, bildes, Word, Excel · līdz 10 MB', 'PDF, фото, Word, Excel · до 10 MB', 'PDF, images, Word, Excel · up to 10 MB')}</p>`);
+    $('dFile').onchange = (e) => { const f = Array.from(e.target.files || []), t = $('dKind').value; closeSheet(); upload(f, t); }; };
+}
+/* Dators: objekts vienā lapā, divās kolonnās */
+function ovHomeWide() {
+  const R = S.obj, o = R.obj, s = objStats(R), H = histDone(R), ADM = can('admin'), SA = seeAlg(R), pd = persData(R), c = objCoord(R), k = R.kad;
+  $('view').innerHTML = `${uBack('back', L3('Visi objekti', 'Все объекты', 'All properties'))}
+    <div class="ml-dgrid"><div class="ml-dcol">
+      <div class="u-card pad ml-dhead"><h1 class="u-h1">${esc(o.adrese)}</h1>${o.vaditajs ? `<p class="u-sub">${L3('Darbu vadītājs: ', 'Руководитель работ: ', 'Work supervisor: ') + esc(o.vaditajs)}</p>` : ''}${R.parts ? `<p class="u-sub">${L3('Apvienots · ', 'Объединён · ', 'Combined · ') + L3(R.parts.length + ' mājas', PLN(R.parts.length, [], W_HOUSE[1], []), PLN(R.parts.length, [], [], W_HOUSE[2]))}</p>` : ''}${headMeta(R)}${c ? mapHtml(c[0], c[1], 200) : ''}</div>
+      ${kpiHtml(s)}
+      <h2 class="ml-h2">${L3('Kadastrs un platības', 'Кадастр и площади', 'Cadastre and areas')}</h2>${kadCard(R)}${partsCard(R)}
+      <div class="u-card">${uRow('id="kAll"', L3('Visi kadastra dati', 'Все данные кадастра', 'All cadastre data'), (k ? L3('Atjaunots ', 'Обновлено ', 'Updated ') + esc(k.atjaunots) + ' · ' : '') + L3('Būves, telpas, autostāvvietas', 'Строения, помещения, автостоянки', 'Buildings, premises, parking'))}${can('vaditajs') && !R.parts ? uRow('id="kUpd"', L3('Atjaunot no kadastra', 'Обновить из кадастра', 'Update from cadastre'), L3('Kadastrs.lv lapas teksts vai poga «SH Kadastrs»', 'Текст страницы kadastrs.lv или кнопка «SH Kadastrs»', 'kadastrs.lv page text or the «SH Kadastrs» button')) : ''}</div>
+      <div class="ml-h2row"><h2 class="ml-h2">${L3('Dokumenti', 'Документы', 'Documents')}${R.docs.length ? ' · ' + R.docs.length : ''}</h2>${can('vaditajs') ? `<button class="ml-sbtn" id="dAdd">${SVG(IC.plus)}${L3('Pievienot', 'Добавить', 'Add')}</button>` : ''}</div>
+      <div class="u-card" id="dList">${docRows(R)}</div>
+    </div><div class="ml-dcol">
+      <h2 class="ml-h2">${L3('Personāls un algas', 'Персонал и зарплаты', 'Staff and salaries')}</h2>
+      ${SA ? persCard(R) + `<div class="u-big"><small>${L3('Algas mēnesī kopā', 'Зарплаты в месяц всего', 'Monthly salaries total')}</small><b>${nf(pd.sum)} €</b></div>` : `<div class="u-note">${L3('Darbinieku vārdus un algas redz administrators un šī objekta darbu vadītājs.', 'Имена работников и зарплаты видят администратор и руководитель работ этого объекта.', 'Worker names and salaries are visible to the administrator and this property\'s work supervisor.')}</div>`}
+      ${needCard(R)}
+      <h2 class="ml-h2">${L3('Pēdējie darbi', 'Последние работы', 'Latest jobs')}</h2>
+      <div class="u-card">${H.slice(0, 8).map(h => jobRow(h, true)).join('') || '<div class="empty">' + L3('Darbu vēl nav', 'Работ ещё нет', 'No jobs yet') + '</div>'}${(R.hist || []).length ? uRow('data-ov="hist"', L3('Visa darbu vēsture', 'Вся история работ', 'Full job history'), L3('Visas lietotnes, filtri, izmaiņas', 'Все приложения, фильтры, изменения', 'All apps, filters, changes')) : ''}</div>
+      <div class="ml-col">${ADM ? `<button class="u-btn" data-ov="edit">${SVG(IC.edit)}${L3('Labot objektu', 'Изменить объект', 'Edit property')}</button>` : `<button class="u-btn line" data-ov="edit">${L3('Objekta dati', 'Данные объекта', 'Property details')}</button>`}</div>
+    </div></div>`;
+  $('view').querySelectorAll('[data-ov]').forEach(b => b.onclick = () => goOv(b.dataset.ov));
+  $('kAll').onclick = () => goOv('kadAll');
+  if ($('kUpd')) $('kUpd').onclick = () => impSheet('', '', '', o.anorm);
+  if ($('kParts')) $('kParts').onclick = (e) => { const b = e.target.closest('[data-pa]'); if (b) openObj(b.dataset.pa, 'home'); };
+  bindDocs(R);
+}
+/* Dators: saraksts = KPI + tabula */
+function listWideK() {
+  const O = S.D.objects, PT = S.D.parts || {}, houses = O.filter(o => !PT[o.anorm]);
+  const K = [['nokad', L3('Bez kadastra', 'Без кадастра', 'No cadastre'), houses.filter(o => !bStats(o).kad).length], ['comb', L3('Apvienoti', 'Объединённые', 'Combined'), O.length - houses.length], ['nomgr', L3('Bez vadītāja', 'Без руководителя', 'No supervisor'), O.filter(o => !o.vaditajs).length]];
+  return `<div class="ml-dkpis"><button class="u-kpi" data-k="all"><small>${L3('Objekti', 'Объекты', 'Properties')}</small><b>${O.length}</b></button>${K.map(([k, l, v]) => `<button class="u-kpi" data-k="${k}"><small>${l}</small><b${v ? ' class="warn"' : ''}>${v}</b></button>`).join('')}</div>`;
+}
+function listWide(L) {
+  const PT = S.D.parts || {}, ADM = can('admin'), sel = S.selOn && ADM;
+  const tr = (o) => { const b = bStats(o), P = PT[o.anorm], ls = objLast(o), on = sel && S.sel.has(o.anorm);
+    return `<tr data-a="${esc(o.anorm)}" class="${on ? 'on' : ''}" tabindex="0">${sel ? `<td class="ck"><span class="ml-ck">${on ? SVG(IC.check) : ''}</span></td>` : ''}<td><b>${esc(o.adrese)}</b>${o.grupa ? `<small>${esc(o.grupa)}</small>` : ''}</td><td>${esc(o.vaditajs || '—')}</td>
+      <td>${appsHtml(svcApps((S.D.svc || {})[o.anorm]), 24, 5) || '<span class="mut">—</span>'}</td><td class="n">${P ? L3(P.length + ' mājas', PLN(P.length, [], W_HOUSE[1], []), PLN(P.length, [], [], W_HOUSE[2])) : [b.st || '—', b.dz || '—', b.gads || '—'].join(' / ')}</td>
+      <td>${ls ? `<span class="ml-ls">${aTile(ls.app, 24)}${dmy(ls.d)}</span>` : '<span class="mut">—</span>'}</td><td>${P ? `<span class="u-badge info">${L3('Apvienots', 'Объединён', 'Combined')}</span>` : b.kad ? `<span class="u-badge ok">${L3('Kadastrs', 'Кадастр', 'Cadastre')}</span>` : ''}</td></tr>`; };
+  return `<div class="u-card ml-tw"><table class="ml-tb" id="oList"><thead><tr>${sel ? '<th></th>' : ''}<th>${L3('Māja', 'Дом', 'House')}</th><th>${L3('Vadītājs', 'Руководитель', 'Supervisor')}</th><th>${L3('Pakalpojumi', 'Услуги', 'Services')}</th><th>${L3('St. / dz. / gads', 'Эт. / кв. / год', 'Fl. / apt. / year')}</th><th>${L3('Pēdējais darbs', 'Последняя работа', 'Latest job')}</th><th></th></tr></thead>
+      <tbody>${L.slice(0, 400).map(tr).join('') || `<tr><td colspan="7" class="empty">${L3('Nekas nav atrasts', 'Ничего не найдено', 'Nothing found')}</td></tr>`}</tbody></table></div>`;
+}
+
 /* 17.3 Kadastrs un platības */
 function ovKad() {
   const R = S.obj, s = objStats(R), k = R.kad, hasK = !!(k || (R.parts && R.parts.some(x => x.kad)));
   $('view').innerHTML = `${subHead(L3('Kadastrs un platības', 'Кадастр и площади', 'Cadastre and areas'))}
     ${hasK ? '' : `<div class="u-note">${L3('Kadastra datu vēl nav. Atveriet būvi kadastrs.lv un spiediet «SH Kadastrs», vai ielīmējiet lapas tekstu.', 'Данных кадастра ещё нет. Откройте строение на kadastrs.lv и нажмите «SH Kadastrs» или вставьте текст страницы.', 'No cadastre data yet. Open the building on kadastrs.lv and press «SH Kadastrs», or paste the page text.')}</div>`}
-    <div class="u-card">${R.parts ? '' : uKv(L3('Kadastra apz.', 'Кадастр. обозн.', 'Cadastre no.'), esc(s.apz || (k && k.kad_nr) || ''))}${uKv(L3('Būvgads', 'Год постройки', 'Year built'), s.gads || '')}${uKv(L3('Stāvi', 'Этажи', 'Floors'), s.st || '')}${uKv(L3('Dzīvokļi', 'Квартиры', 'Apartments'), s.dz || '')}
-      ${uKv(L3('Uzkopjamā platība', 'Убираемая площадь', 'Cleaning area'), m2(s.uzk))}${uKv(L3('Koplietošanas platība', 'Площадь общего пользования', 'Common area'), m2(s.kopl))}${uKv(L3('Kāpņu telpas', 'Лестничные клетки', 'Stairwells'), s.kap || '')}
-      ${uKv(L3('Balkoni', 'Балконы', 'Balconies'), s.balk || '')}${uKv(L3('Terases', 'Террасы', 'Terraces'), s.ter || '')}${uKv(L3('Novietnes', 'Стоянки', 'Parking spaces'), s.nov || '')}${uKv(L3('Zemes gabals', 'Земельный участок', 'Land plot'), m2(s.zeme))}</div>
-    ${R.parts ? `<div class="u-card" id="kParts"><p class="u-cap">${L3('Mājas', 'Дома', 'Houses')}</p>${R.parts.map(x => { const t = x.kad ? kadStats(x.kad) : null;
-      return uRow(x.anorm ? `data-pa="${esc(x.anorm)}"` : 'disabled', esc(x.adrese), t ? [t.dz ? t.dz + L3(' dz.', ' кв.', ' apt.') : '', t.gads || '', m2(t.uzk)].filter(Boolean).join(' · ') : x.anorm ? L3('Kadastra datu vēl nav', 'Данных кадастра ещё нет', 'No cadastre data yet') : L3('nav objektu sarakstā', 'нет в списке объектов', 'not in property list'), x.anorm ? null : ''); }).join('')}</div>` : ''}
+    ${kadCard(R)}${partsCard(R)}
     <div class="u-card">${uRow('id="kAll"', L3('Visi kadastra dati', 'Все данные кадастра', 'All cadastre data'), L3('Būves, telpas, autostāvvietas', 'Строения, помещения, автостоянки', 'Buildings, premises, parking'))}</div>
     ${k ? `<p class="u-copy" style="padding:0">${L3('Atjaunots', 'Обновлено', 'Updated')} ${esc(k.atjaunots)}${k.kas ? ' · ' + esc(k.kas) : ''}</p>` : ''}
     ${can('vaditajs') && !R.parts ? `<div class="u-foot"><button class="u-btn line" id="kUpd">${SVG(IC.refresh)}${L3('Atjaunot no kadastra', 'Обновить из кадастра', 'Update from cadastre')}</button></div>` : ''}`;
@@ -668,8 +821,7 @@ function ovHist() {
   const mon = {}; L.forEach(h => { const k = String(h.datums || '').slice(0, 7); (mon[k] = mon[k] || []).push(h); });
   const mName = (k) => { if (!/^\d{4}-\d{2}$/.test(k)) return L3('Bez datuma', 'Без даты', 'No date'); const d = new Date(+k.slice(0, 4), +k.slice(5) - 1, 1), m = d.toLocaleString(LOC(), { month: 'long' });
     return m.charAt(0).toUpperCase() + m.slice(1) + (k.slice(0, 4) !== String(new Date().getFullYear()) ? ' ' + k.slice(0, 4) : ''); };
-  const item = (h) => `<div class="ml-hr${h.plan ? ' plan' : ''}"><span class="d">${dm(h.datums)}</span><span class="tx">${hLine(h)}${h.kas || h.part ? `<small>${[h.part ? esc(h.part) : '', h.kas ? esc(h.kas) : '', h.plan ? L3('plānots', 'запланировано', 'planned') : ''].filter(Boolean).join(' · ')}</small>` : h.plan ? `<small>${L3('plānots', 'запланировано', 'planned')}</small>` : ''}
-    ${h.foto && h.foto.length ? `<span class="ph">${h.foto.slice(0, 6).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u.replace('sz=w1600', 'sz=w300'))}" alt="${L3('Bilde', 'Фото', 'Photo')}" loading="lazy" decoding="async"></a>`).join('')}</span>` : ''}</span></div>`;
+  const item = (h) => jobRow(h, true);
   $('view').innerHTML = `${subHead(L3('Darbu vēsture', 'История работ', 'Job history'), L3('Visas lietotnes vienā vietā', 'Все приложения в одном месте', 'All apps in one place'))}
     ${chips.length > 2 || CH.length ? `<div class="u-field"><span>${L3('Lietotne', 'Приложение', 'App')}</span><div class="u-chips" id="hf">${chips.map(([k, l]) => `<button class="u-chip" data-f="${k}" aria-pressed="${(S.hv === 'ch' ? '~ch' : S.hf || '') === k}">${esc(l)}</button>`).join('')}</div></div>` : ''}
     ${HP.length && S.hv !== 'ch' ? `<div class="u-card"><label class="u-switch"><span class="u-t"><b>${L3('Arī māju darbi', 'Также работы домов', 'Include house jobs')}</b><small>${L3('Apvienotā objekta mājas · ', 'Дома объединённого объекта · ', 'Houses of the combined property · ') + HP.length}</small></span><input type="checkbox" id="hp" ${S.hp ? 'checked' : ''}></label></div>` : ''}
@@ -679,24 +831,11 @@ function ovHist() {
 }
 /* 17.6 Dokumenti */
 function ovDoc() {
-  const R = S.obj, ED = can('vaditajs');
-  const ext = (n) => (String(n).split('.').pop() || '').slice(0, 4).toUpperCase();
+  const R = S.obj;
   $('view').innerHTML = `${subHead(L3('Dokumenti', 'Документы', 'Documents'), R.docs.length ? PL3(R.docs.length, W_FILE) : '')}
-    <div class="u-card" id="dList">${R.docs.map(d => uRow(`data-doc="${esc(d.id)}"`, esc(d.nosaukums.replace(/\.[a-z0-9]{2,4}$/i, '')), [ext(d.nosaukums), dmy(String(d.laiks || '').slice(0, 10)), kb(d.izmers)].filter(Boolean).join(' · '), `<span class="u-badge">${esc(d.tips || L3('Cits', 'Другое', 'Other'))}</span>`)).join('') || '<div class="empty">' + L3('Dokumentu vēl nav', 'Документов ещё нет', 'No documents yet') + '</div>'}</div>
-    ${ED ? `<div class="u-foot"><button class="u-btn" id="dAdd">${SVG(IC.plus)}${L3('Pievienot dokumentu', 'Добавить документ', 'Add document')}</button></div>` : ''}`;
-  $('dList').onclick = (e) => { const b = e.target.closest('[data-doc]'); if (!b) return; const d = R.docs.find(x => x.id === b.dataset.doc); if (!d) return;
-    if (!ED) return openDoc(d.id, d);
-    const s = sheet(`<div class="hd"><h3>${esc(d.nosaukums)}</h3>${X()}</div><p class="hint">${esc(d.tips)} · ${kb(d.izmers)} · ${esc(d.laiks)}${d.pievienoja ? ' · ' + esc(d.pievienoja) : ''}</p>
-      <div class="ml-col"><button class="u-btn" id="dO">${SVG(IC.doc)}${L3('Atvērt', 'Открыть', 'Open')}</button><button class="u-btn red" id="dD">${L3('Noņemt no mājas lietas', 'Убрать из дела дома', 'Remove from the building file')}</button></div>`);
-    $('dO').onclick = () => { closeSheet(); openDoc(d.id, d); };
-    $('dD').onclick = async () => { if (!confirm(L3('Noņemt dokumentu no mājas lietas?', 'Убрать документ из дела дома?', 'Remove the document from the building file?'))) return;
-      try { await call('docDel', { id: d.id }); closeSheet(); await openObj(R.obj.anorm, 'doc'); toast(L3('Noņemts', 'Убрано', 'Removed')); } catch (er) { toast(er.message, 'err'); } }; };
-  if ($('dAdd')) $('dAdd').onclick = () => {
-    sheet(`<div class="hd"><h3>${L3('Pievienot dokumentu', 'Добавить документ', 'Add document')}</h3>${X()}</div>
-      <label class="u-field" style="margin-bottom:12px"><span>${L3('Dokumenta veids', 'Тип документа', 'Document type')}</span><select class="u-input" id="dKind">${S.D.kinds.map(x => `<option>${esc(x)}</option>`).join('')}</select></label>
-      <label class="u-btn" style="cursor:pointer">${SVG(IC.plus)}${L3('Izvēlēties failu', 'Выбрать файл', 'Choose file')}<input id="dFile" type="file" accept="application/pdf,image/*,.doc,.docx,.xls,.xlsx" multiple hidden></label>
-      <p class="hint" style="margin-top:10px">${L3('PDF, bildes, Word, Excel · līdz 10 MB', 'PDF, фото, Word, Excel · до 10 MB', 'PDF, images, Word, Excel · up to 10 MB')}</p>`);
-    $('dFile').onchange = (e) => { const f = Array.from(e.target.files || []), t = $('dKind').value; closeSheet(); upload(f, t); }; };
+    <div class="u-card" id="dList">${docRows(R)}</div>
+    ${can('vaditajs') ? `<div class="u-foot"><button class="u-btn" id="dAdd">${SVG(IC.plus)}${L3('Pievienot dokumentu', 'Добавить документ', 'Add document')}</button></div>` : ''}`;
+  bindDocs(R);
 }
 /* Labot objektu (admins) / Objekta dati (pārējie) — tā pati kartīte (objinfo.js caur objInfoSave/objSave) */
 function ovEdit() {
