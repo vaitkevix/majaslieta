@@ -354,6 +354,34 @@ async function geoInit(R, ed) {
   sv.onclick = async () => { if (!pos) return; busy(sv, 'Saglabā…'); try { done(await call('geoSave', { anorm: o.anorm, lat: pos.lat, lng: pos.lng }), 'Punkts saglabāts — visas lietotnes to lietos'); } catch (e) { unbusy(sv); toast(e.message, 'err'); } };
   $('geoA').onclick = async () => { if (o.geo_src === 'roka' && !confirm('Atcelt ar roku precizēto punktu un atrast pēc adreses?')) return; const b = $('geoA'); busy(b, 'Meklē…'); try { const r = await call('geoAuto', { anorm: o.anorm }); done(r, r.lat ? 'Punkts atrasts pēc adreses' : 'Pēc adreses neatrada — pārvelciet punktu'); } catch (e) { unbusy(b); toast(e.message, 'err'); } };
 }
+/* Pakalpojumu dati — vienīgā vieta, kur tos labo (lietotnes tikai lasa). Lietotnē objekts parādās tikai ar aizpildītiem laukiem. */
+const S_TEH = ['Traktors', 'Frontālais iekrāvējs', 'Mini traktors', 'Ar rokām'], L_KAS = ['Uzkopēja', 'Brigāde', 'Katošana', 'Alpīnisti'];
+const SVC_ORD = ['sniegs', 'zale', 'logi', 'darz', 'pazemes'];
+const svcOk = { sniegs: (v) => !!v.tehnika, zale: (v) => v.m2 > 0, logi: (v) => v.qty > 0, darz: (v) => (v.zonas || []).length > 0, pazemes: (v) => v.m2 > 0 };
+const svcSum = (k, v) => !v || !svcOk[k](v) ? '' : ({ sniegs: () => v.tehnika, zale: () => nf(v.m2) + ' m²' + (v.reizes ? ' · ' + v.reizes + '× mēnesī' : ''), logi: () => nf(v.qty) + ' logi' + (v.reizes ? ' · ' + v.reizes + '× gadā' : '') + (v.kas ? ' · ' + v.kas : ''),
+  darz: () => v.zonas.length + (v.zonas.length === 1 ? ' zona' : ' zonas') + (v.reizes ? ' · ' + v.reizes + '× mēnesī' : ''), pazemes: () => nf(v.m2) + ' m²' + (v.limeni ? ' · ' + v.limeni + ' līm.' : '') + (v.reizes ? ' · ' + v.reizes + '× gadā' : '') })[k]();
+const numF = (id, l, v, ph, step) => `<div class="f"><label for="${id}">${l}</label><input id="${id}" type="number" min="0" step="${step || 1}" inputmode="decimal" value="${v ? esc(v) : ''}" placeholder="${ph || ''}"></div>`;
+const chipR = (nm, L, v) => `<div class="chips" role="radiogroup">${L.map(x => `<label class="ochk"><input type="radio" name="${nm}" value="${esc(x)}" ${v === x ? 'checked' : ''}>${esc(x)}</label>`).join('')}</div>`;
+const zRowM = (z, i) => `<div class="oarow zrow" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) 40px"><input data-zk="zona" maxlength="60" value="${esc(z.zona || '')}" placeholder="Zona" aria-label="Zona"><input data-zk="augi" maxlength="200" value="${esc(z.augi || '')}" placeholder="Augi" aria-label="Augi"><input data-zk="laist" maxlength="60" value="${esc(z.laist || '')}" placeholder="Laistīšana" aria-label="Laistīšana"><button type="button" class="odel" data-zrm="${i}" aria-label="Noņemt">×</button></div>`;
+function svcFields(k, v) {
+  v = v || {}; const miss = svcOk[k](v) ? '' : '<p class="hint" style="margin:0 0 8px;color:var(--bad)">Aizpildiet — līdz tam objekts lietotnē nav redzams.</p>';
+  const body = ({
+    sniegs: () => `<div class="f" style="margin-bottom:4px"><label>Tehnika</label></div>${chipR('sfTeh', S_TEH, v.tehnika)}<p class="hint" style="margin-top:6px">Maršrutu un secību kārto Sniega lietotnē.</p>`,
+    zale: () => `<div class="row2c">${numF('sfZm', 'Zāliena platība, m²', v.m2, 'piem. 850', '0.1')}${numF('sfZr', 'Reizes mēnesī sezonā', v.reizes, 'piem. 3')}</div>`,
+    logi: () => `<div class="row2c">${numF('sfLq', 'Logu skaits', v.qty, 'piem. 120')}${numF('sfLr', 'Reizes gadā', v.reizes, 'piem. 2')}</div><div class="f" style="margin-bottom:4px"><label>Kā mazgā</label></div>${chipR('sfLk', L_KAS, v.kas)}`,
+    darz: () => `<div class="row2c">${numF('sfDr', 'Reizes mēnesī sezonā', v.reizes, 'piem. 2')}</div><div class="f" style="margin-bottom:4px"><label>Zonas un augi</label></div><div id="sfDz">${(v.zonas && v.zonas.length ? v.zonas : [{}]).map(zRowM).join('')}</div><button type="button" class="pill" id="sfDzA">+ Zona</button>`,
+    pazemes: () => `<div class="row2c">${numF('sfPm', 'Platība, m²', v.m2, 'no kadastra', '0.1')}${numF('sfPl', 'Līmeņi', v.limeni, '1')}</div><div class="row2c">${numF('sfPr', 'Reizes gadā', v.reizes, 'piem. 2')}<div class="f"><label for="sfPv">Kur izlikt paziņojumu</label><input id="sfPv" maxlength="120" value="${esc(v.vieta || '')}" placeholder="kāpņu telpās un liftā"></div></div>`,
+  })[k]();
+  return `<div class="card svcf" data-sf="${k}" style="margin:10px 0 0;padding:14px 16px;background:transparent;border:2px solid var(--surf2);box-shadow:none"><b style="display:block;margin-bottom:8px">${esc(({ sniegs: 'Sniega tīrīšana', zale: 'Zāles pļaušana', logi: 'Logu mazgāšana', darz: 'Dārzniecība', pazemes: 'Pazemes stāvvieta' })[k])}</b>${miss}${body}</div>`;
+}
+function svcRead(p) {
+  const nv = (id) => { const e = p.querySelector('#' + id); return e ? e.value.trim() : ''; }, rv = (nm) => { const e = p.querySelector(`input[name="${nm}"]:checked`); return e ? e.value : ''; }, out = {};
+  p.querySelectorAll('[data-sf]').forEach(c => { const k = c.dataset.sf;
+    out[k] = ({ sniegs: () => ({ tehnika: rv('sfTeh') }), zale: () => ({ m2: nv('sfZm'), reizes: nv('sfZr') }), logi: () => ({ qty: nv('sfLq'), reizes: nv('sfLr'), kas: rv('sfLk') }),
+      darz: () => ({ reizes: nv('sfDr'), zonas: [...c.querySelectorAll('.zrow')].map(r => Object.fromEntries([...r.querySelectorAll('[data-zk]')].map(i => [i.dataset.zk, i.value.trim()]))).filter(z => z.zona || z.augi) }),
+      pazemes: () => ({ m2: nv('sfPm'), limeni: nv('sfPl'), reizes: nv('sfPr'), vieta: nv('sfPv') }) })[k](); });
+  return out;
+}
 async function paneInfo() {
   const p = $('opane'), R = S.obj, o = R.obj;
   if (!R.info || (can('admin') && !S.M)) { p.innerHTML = '<div class="skel"></div><div class="skel"></div>';
@@ -365,7 +393,7 @@ async function paneInfo() {
       ${d.dl.kods ? `<div><span>Darba laika SMS kods</span><b>${esc(d.dl.kods)}</b></div>` : ''}</div>
       ${o.piekluve ? (R.parts ? (() => { const sp = pkSplit(o.piekluve, R.parts); return `<div class="oh">Piekļuve</div>${sp.kop ? `<div class="note" style="white-space:pre-wrap">${esc(sp.kop)}</div>` : ''}${sp.houses.filter(h => h.t).map(h => `<div class="note" style="white-space:pre-wrap;margin-top:6px"><b>${esc(h.lab)}</b><br>${esc(h.t)}</div>`).join('')}`; })() : `<div class="oh">Piekļuve</div><div class="note" style="white-space:pre-wrap">${esc(o.piekluve)}</div>`) : ''}
       ${geoCard(o, false)}
-      <div class="oh">Pakalpojumi</div><div class="chips">${Object.keys(d.svcNames).filter(k => d.svc[k]).map(k => chipL(esc(d.svcNames[k]), 'ok')).join('') || chipL('nav atzīmētu')}</div>
+      <div class="oh">Pakalpojumi</div><div class="chips">${Object.keys(d.svcNames).filter(k => d.svc[k]).map(k => { const sm = svcSum(k, (d.svcData || {})[k]); return chipL(esc(d.svcNames[k]) + (sm ? ' · ' + esc(sm) : ' · nav aizpildīts'), sm ? 'ok' : ''); }).join('') || chipL('nav atzīmētu')}</div>
       ${d.grafiki.length ? `<div class="oh">Grafiki</div><div class="chips">${d.grafiki.map(g => chipL(esc(g.name) + (g.aktivs ? '' : ' · izslēgts'))).join('')}</div>` : ''}
       ${d.piezimes ? `<div class="oh">Piezīmes</div><p style="margin:0;font-weight:600;white-space:pre-wrap">${esc(d.piezimes)}</p>` : ''}</div>`;
     geoInit(R, false); return;
@@ -396,7 +424,8 @@ async function paneInfo() {
     <div class="f"><select id="oParv" aria-label="Pārvaldnieks"><option value="">— nav norādīts —</option>${[...new Set(M.parv.concat(d.parv ? [d.parv] : []))].map(m => `<option ${m === d.parv ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
     <div class="oh">Pakalpojumi šajā objektā</div>
     <div class="chips" id="oSvc">${Object.keys(d.svcNames).map(k => `<label class="ochk"><input type="checkbox" data-svc="${k}" ${d.svc[k] ? 'checked' : ''}>${esc(d.svcNames[k])}</label>`).join('')}</div>
-    <p class="hint" style="margin-top:6px">Objekts redzams tikai tajās lietotnēs, kuru pakalpojums atzīmēts.${d.apjoms.zale_m2 ? ' Zāliens: ' + nf(d.apjoms.zale_m2) + ' m².' : ''}${d.apjoms.logi ? ' Logi: ' + nf(d.apjoms.logi) + '.' : ''}</p>
+    <div id="oSvcF"></div>
+    <p class="hint" style="margin-top:6px">Pakalpojuma dati glabājas tikai šeit. Lietotnē objekts parādās, kad pakalpojums atzīmēts un tā lauki aizpildīti.</p>
     ${geoCard(o, true)}
     <div class="oh">Darba laiks</div>
     ${d.dl.apv ? `<div class="f"><label for="oKods">SMS kods</label><input id="oKods" value="${esc(d.dl.apv.kods)}" disabled data-apv="1"></div>
@@ -415,6 +444,13 @@ async function paneInfo() {
   if (PC) $('oParts').onclick = () => partsEdit(R);
   { p.querySelectorAll('[data-popen]').forEach(b => b.onclick = () => { S.otab = 'info'; openObj(b.dataset.popen); }); }
   geoInit(R, true);
+  const SD = Object.assign({}, d.svcData || {});
+  const drawSvcF = () => { Object.assign(SD, svcRead(p)); const on = SVC_ORD.filter(k => (p.querySelector(`[data-svc="${k}"]`) || {}).checked);
+    $('oSvcF').innerHTML = on.map(k => svcFields(k, SD[k])).join('');
+    const dz = $('sfDz'); if (dz) {
+      $('sfDzA').onclick = () => { const Z = [...dz.querySelectorAll('.zrow')].map(r => Object.fromEntries([...r.querySelectorAll('[data-zk]')].map(i => [i.dataset.zk, i.value]))); Z.push({}); dz.innerHTML = Z.map(zRowM).join(''); dz.querySelector('.zrow:last-child input').focus(); };
+      dz.onclick = (e) => { const b = e.target.closest('[data-zrm]'); if (!b) return; const Z = [...dz.querySelectorAll('.zrow')].map(r => Object.fromEntries([...r.querySelectorAll('[data-zk]')].map(i => [i.dataset.zk, i.value]))); Z.splice(+b.dataset.zrm, 1); dz.innerHTML = (Z.length ? Z : [{}]).map(zRowM).join(''); }; } };
+  p.querySelectorAll('[data-svc]').forEach(x => x.addEventListener('change', drawSvcF)); drawSvcF();
   $('oAlgAdd').onclick = () => { readAlgas(); algas.push({}); drawAlg(); const r = $('oAlg').lastElementChild; r && r.querySelector('.oam').focus(); };
   $('oAlg').onclick = (e) => { const b = e.target.closest('.odel'); if (!b) return; readAlgas(); algas.splice(+b.closest('.oarow').dataset.k, 1); drawAlg(); };
   $('oSave').onclick = async () => {
@@ -426,7 +462,7 @@ async function paneInfo() {
     if (off.length && !confirm('Noņemt: ' + off.map(k => d.svcNames[k]).join(', ') + '? Objekts pazudīs no šīm lietotnēm, un grafiks tiks apturēts (vēsture paliek).')) return;
     const b = $('oSave'); busy(b, 'Saglabā…');
     try {
-      const info = () => call('objInfoSave', { adrese: n.adrese, algas, piezimes: $('oNote').value, svc, parv: $('oParv').value, dl: { kods: $('oKods').value.trim(), vajag_uzk: $('oUzk').checked, vajag_set: $('oSet').checked } });
+      const info = () => call('objInfoSave', { adrese: n.adrese, algas, piezimes: $('oNote').value, svc, svcData: svcRead(p), parv: $('oParv').value, dl: { kods: $('oKods').value.trim(), vajag_uzk: $('oUzk').checked, vajag_set: $('oSet').checked } });
       if (akeyN(n.adrese) !== o.anorm) {   // pārdēvēšana: vispirms adrese (visas saites pāriet uz jauno), tad kartīte ar jauno adresi
         if (!confirm('Mainīt adresi «' + o.adrese + '» → «' + n.adrese + '»? Darbi, grafiki, kadastrs un dokumenti pāries uz jauno adresi.')) { unbusy(b); return; }
         await call('objSave', { old: o.anorm, obj: n }); await info();
