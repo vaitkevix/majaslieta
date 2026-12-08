@@ -227,7 +227,7 @@ function render() {
 
 /* ---------- objektu saraksts ---------- */
 function renderList() {
-  const O = S.D.objects, q = S.q.toLowerCase(), F = S.F, SV = S.D.svc || {}, N = S.D.names || {};
+  const O = S.D.objects, q = akeyN(S.q), F = S.F, SV = S.D.svc || {}, N = S.D.names || {};
   const sv = (o) => SV[o.anorm] || {}, has = (o, k) => !!sv(o)[k];
   /* ēkas dati no kadastra (apvienotajiem — summa pa mājām) */
   const PT0 = S.D.parts || {}, BY = {}; O.forEach(o => BY[o.anorm] = o);
@@ -239,7 +239,7 @@ function renderList() {
     gads: [['-1945', 'būvēta līdz 1945', 0, 1945], ['1946-1990', 'būvēta 1946–1990', 1946, 1990], ['1991-2010', 'būvēta 1991–2010', 1991, 2010], ['2011+', 'būvēta 2011+', 2011, 9999]] };
   const inR = (k, v) => { if (!F[k]) return true; if (F[k] === '-') return !v; const r = RG[k].find(x => x[0] === F[k]); return !!r && v != null && v >= r[2] && v <= r[3]; };
   const yn = (k, b) => !F[k] || (F[k] === '+' ? b : !b);
-  let L = O.filter(o => (!q || (o.adrese + ' ' + (o.kad_nr || '') + ' ' + (o.grupa || '') + ' ' + (o.vaditajs || '')).toLowerCase().indexOf(q) !== -1)
+  let L = O.filter(o => (!q || akeyN(o.adrese + ' ' + (o.kad_nr || '') + ' ' + (o.grupa || '') + ' ' + (o.vaditajs || '')).indexOf(q) !== -1)
     && (!F.v || (F.v === '-' ? !o.vaditajs : o.vaditajs === F.v)) && (!F.g || o.grupa === F.g) && (!F.k || (F.k === '-' ? !o.pk : !!o.pk))
     && (!F.s || (F.s[0] === '-' ? !has(o, F.s.slice(1)) : has(o, F.s))) && (!F.p || (F.p === '-' ? !sv(o).parv : sv(o).parv === F.p))
     && (() => { const b = bs(o); return inR('st', b.st) && inR('dz', b.dz) && inR('gads', b.gads) && yn('kd', PT0[o.anorm] ? b.kad : !!(o.kad_nr || o.kad_t)) && yn('dc', o.docs > 0) && yn('pz', b.pz > 0)
