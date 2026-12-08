@@ -11,6 +11,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
+<script src="https://vaitkevix.cloud/sh/ui/sh-i18n.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <!-- SH | Mājas lieta — kadastra dati (no kadastrs.lv ar Safari pogu), dokumenti un visu lietotņu darbu vēsture vienuviet. © VAITKEVIX -->
@@ -142,11 +143,11 @@ button,.chip,.tab{-webkit-user-select:none;user-select:none;touch-action:manipul
 <body>
 <section class="gate" id="vGate" hidden>
   <form class="card" id="gateForm">
-    <h2 style="margin:0;font-size:22px;font-weight:800">SH | Mājas lieta</h2>
-    <p style="margin:4px 0 0;color:var(--ink3);font-weight:700;font-size:14px">Ienāciet ar savu portāla PIN</p>
+    <h2 style="margin:0;font-size:22px;font-weight:800">SH | <span data-i18n="app.ml">Mājas lieta</span></h2>
+    <p style="margin:4px 0 0;color:var(--ink3);font-weight:700;font-size:14px" data-i18n="ml.gate">Ienāciet ar savu portāla PIN</p>
     <input id="gPin" type="password" inputmode="text" autocomplete="current-password" placeholder="PIN" aria-label="PIN">
     <div class="err" id="gErr"></div>
-    <button class="pill dk big" style="width:100%" type="submit">Ienākt</button>
+    <button class="pill dk big" style="width:100%" type="submit" data-i18n="login.go">Ienākt</button>
     <p class="copy">© VAITKEVIX</p>
   </form>
 </section>
@@ -154,7 +155,7 @@ button,.chip,.tab{-webkit-user-select:none;user-select:none;touch-action:manipul
 <main class="wrap" id="vApp" hidden>
   <header class="top">
     <span class="lg" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11.5h14V9"/><path d="M9.5 20.5v-5h5v5"/></svg></span>
-    <div class="t"><b class="bn">Mājas lieta</b><small id="hdSub">Kadastrs · dokumenti · darbi</small></div>
+    <div class="t"><b class="bn" data-i18n="app.ml">Mājas lieta</b><small id="hdSub" data-i18n="ml.sub">Kadastrs · dokumenti · darbi</small></div>
     <button class="ib" id="btnHelp" aria-label="Palīdzība un pamācība" title="Palīdzība un pamācība"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"/></svg></button>
     <button class="ib" id="btnImp" aria-label="Ielīmēt no kadastra" title="Ielīmēt no kadastra"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="M12 11v6M9 14l3 3 3-3"/></svg></button>
     <button class="ib" id="btnRefresh" aria-label="Atjaunot"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
@@ -163,8 +164,8 @@ button,.chip,.tab{-webkit-user-select:none;user-select:none;touch-action:manipul
   <p class="copy">© VAITKEVIX</p>
 </main>
 <nav class="tabs" id="tabs" hidden>
-  <button data-tab="list" class="on">Objekti</button>
-  <button data-tab="poga">Safari poga</button>
+  <button data-tab="list" class="on" data-i18n="nav.objects">Objekti</button>
+  <button data-tab="poga" data-i18n="ml.poga">Safari poga</button>
 </nav>
 
 <script>
@@ -178,24 +179,53 @@ const RW = { admin: 3, vaditajs: 2, skatitajs: 0 };
 const can = (r) => (RW[(S.D && S.D.me.role) || ''] || 0) >= RW[r];
 const lvS = (d) => /^\d{4}-\d{2}-\d{2}/.test(d || '') ? (+d.slice(8, 10)) + '.' + d.slice(5, 7) + '.' : esc(d || '');
 const akeyN = (x) => String(x || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');   // = Worker util.js anorm
-const nf = (n, f) => (+n).toLocaleString('lv-LV', { maximumFractionDigits: f == null ? 2 : f });
+const nf = (n, f) => (+n).toLocaleString(LOC(), { maximumFractionDigits: f == null ? 2 : f });
 const kb = (n) => n > 1e6 ? nf(n / 1e6, 1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB';
 const HOUSE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11.5h14V9"/><path d="M9.5 20.5v-5h5v5"/></svg>';
-const X = '<button class="ib" data-x aria-label="Aizvērt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+/* valodas LV / RU / EN (sh-i18n.js). Serverim sūtītās un salīdzinātās vērtības paliek LV — tulko tikai rādīto */
+const LG = () => (window.SHI ? SHI.get() : 'lv');
+const L3 = (lv, ru, en) => { const l = LG(); return l === 'ru' ? ru : l === 'en' ? en : lv; };
+const LOC = () => ({ ru: 'ru-RU', en: 'en-GB' })[LG()] || 'lv-LV';
+const PLN = (n, lv, ru, en) => { const l = LG(), a = n % 10, b = n % 100;
+  if (l === 'ru') return n + ' ' + (a === 1 && b !== 11 ? ru[0] : a >= 2 && a <= 4 && (b < 12 || b > 14) ? ru[1] : ru[2]);
+  if (l === 'en') return n + ' ' + (n === 1 ? en[0] : en[1]);
+  return n + ' ' + (a === 1 && b !== 11 ? lv[0] : lv[1]); };
+const W_OBJ = [['objekts', 'objekti'], ['объект', 'объекта', 'объектов'], ['property', 'properties']], W_OBJG = [['objektam', 'objektiem'], ['объекта', 'объектов', 'объектов'], ['property', 'properties']];
+const W_HOUSE = [['māja', 'mājas'], ['дом', 'дома', 'домов'], ['house', 'houses']];
+const VTM = { 'Traktors': ['Трактор', 'Tractor'], 'Frontālais iekrāvējs': ['Фронтальный погрузчик', 'Front loader'], 'Mini traktors': ['Минитрактор', 'Mini tractor'], 'Ar rokām': ['Вручную', 'By hand'],
+  'Uzkopēja': ['Уборщица', 'Cleaner'], 'Brigāde': ['Бригада', 'Team'], 'Katošana': ['Люлька', 'Gondola'], 'Alpīnisti': ['Альпинисты', 'Climbers'],
+  'Pilna slodze': ['Полная ставка', 'Full time'], 'Nepilna slodze': ['Неполная ставка', 'Part time'], '0,5 slodze': ['0,5 ставки', '0.5 FTE'], '0,25 slodze': ['0,25 ставки', '0.25 FTE'],
+  'Virszeme': ['Надземная часть', 'Above ground'], 'Pagrabs': ['Подвал', 'Basement'], 'Bēniņi / jumts': ['Чердак / крыша', 'Attic / roof'] };
+const VT = (x) => { const t = VTM[x], l = LG(); return t && l !== 'lv' ? t[l === 'ru' ? 0 : 1] : x; };
+const SVN_T = { pazemes: ['Подземный паркинг', 'Underground parking'], zale: ['Газон (покос)', 'Lawn (mowing)'], logi: ['Мойка окон', 'Window cleaning'], darz: ['Садовые работы', 'Gardening'], sniegs: ['Уборка снега', 'Snow clearing'] };
+const SVN = (k, n) => { const t = SVN_T[k], l = LG(); return t && l !== 'lv' ? t[l === 'ru' ? 0 : 1] : n; };
+const SAV = () => L3('Saglabā…', 'Сохранение…', 'Saving…'), EG = () => L3('piem. ', 'напр. ', 'e.g. ');
+const X = () => '<button class="ib" data-x aria-label="' + L3('Aizvērt', 'Закрыть', 'Close') + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+if (window.SHI) SHI.add({ lv: { 'ml.gate': 'Ienāciet ar savu portāla PIN', 'ml.sub': 'Kadastrs · dokumenti · darbi', 'ml.poga': 'Safari poga' },
+  ru: { 'ml.gate': 'Войдите со своим PIN портала', 'ml.sub': 'Кадастр · документы · работы', 'ml.poga': 'Кнопка Safari' },
+  en: { 'ml.gate': 'Sign in with your portal PIN', 'ml.sub': 'Cadastre · documents · jobs', 'ml.poga': 'Safari button' } });
+function langStatic() {
+  document.title = 'SH | ' + L3('Mājas lieta', 'Дело дома', 'Building file');
+  [['btnHelp', L3('Palīdzība un pamācība', 'Помощь и инструкция', 'Help and guide')], ['btnImp', L3('Ielīmēt no kadastra', 'Вставить из кадастра', 'Paste from cadastre')], ['btnRefresh', L3('Atjaunot', 'Обновить', 'Refresh')]]
+    .forEach(([id, t]) => { const b = $(id); if (b) { b.setAttribute('aria-label', t); if (b.title) b.title = t; } });
+  if (S.D) $('hdSub').textContent = S.D.me.name + ' · ' + (({ admin: L3('Administrators', 'Администратор', 'Administrator'), vaditajs: L3('Vadītājs', 'Руководитель', 'Supervisor'), skatitajs: L3('Skatītājs', 'Наблюдатель', 'Viewer') })[S.D.me.role] || '');
+}
+langStatic();
+if (window.SHI) SHI.on(() => { langStatic(); if (S.D) render(); });
 
 /* tēma kopā ar portālu */
 addEventListener('storage', e => { if (e.key === 'sh_theme') document.documentElement.dataset.theme = e.newValue === 'dark' ? 'dark' : 'light'; });
 addEventListener('message', e => { const m = e.data; if (e.origin === location.origin && m && m.sh === 'theme') document.documentElement.dataset.theme = m.t === 'dark' ? 'dark' : 'light'; });
 
 function toast(t, kind) { document.querySelectorAll('.toast').forEach(x => x.remove()); const el = document.createElement('div'); el.className = 'toast' + (kind === 'err' ? ' err' : ''); el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 3400); }
-const NET = 'Nav interneta vai vājš signāls — mēģiniet vēlreiz';
+const NET = () => L3('Nav interneta vai vājš signāls — mēģiniet vēlreiz', 'Нет интернета или слабый сигнал — попробуйте ещё раз', 'No internet or weak signal — try again');
 async function call(action, data, raw) {
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), /kadParse|docUpload|docGet/.test(action) ? 120000 : 25000);
   let r; try { r = await fetch(API, { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, pin: S.pin }, data || {})) }); }
-  catch (e) { const er = new Error(NET); er.code = 'net'; throw er; } finally { clearTimeout(tm); }
+  catch (e) { const er = new Error(NET()); er.code = 'net'; throw er; } finally { clearTimeout(tm); }
   if (raw && r.ok && !/json/.test(r.headers.get('content-type') || '')) return r;
-  const j = await r.json().catch(() => ({ ok: false, error: 'Serveris neatbild — mēģiniet vēlreiz' }));
-  if (!j.ok) { const e = new Error(j.error || 'Kļūda'); e.code = j.code; throw e; }
+  const j = await r.json().catch(() => ({ ok: false, error: L3('Serveris neatbild — mēģiniet vēlreiz', 'Сервер не отвечает — попробуйте ещё раз', 'Server not responding — try again') }));
+  if (!j.ok) { const e = new Error(j.error || L3('Kļūda', 'Ошибка', 'Error')); e.code = j.code; throw e; }
   return j;
 }
 function sheet(html) { closeSheet(); const b = document.createElement('div'); b.className = 'sheet-bg'; b.id = 'sheetBg'; b.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
@@ -211,11 +241,11 @@ async function load() {
   if (!S.D) $('view').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   S.D = await call('boot');
   $('vGate').hidden = true; $('vApp').hidden = false; $('tabs').hidden = false;
-  $('hdSub').textContent = S.D.me.name + ' · ' + ({ admin: 'Administrators', vaditajs: 'Vadītājs', skatitajs: 'Skatītājs' }[S.D.me.role] || '');
+  langStatic();
   $('btnImp').hidden = !can('vaditajs');
   render(); if (window.SHXR && !S.tq) { S.tq = 1; SHXR.maybeTour(); }
 }
-$('btnRefresh').onclick = async () => { try { await load(); if (S.obj) await openObj(S.obj.obj.anorm); toast('Atjaunots'); } catch (e) { toast(e.message, 'err'); } };
+$('btnRefresh').onclick = async () => { try { await load(); if (S.obj) await openObj(S.obj.obj.anorm); toast(L3('Atjaunots', 'Обновлено', 'Refreshed')); } catch (e) { toast(e.message, 'err'); } };
 $('tabs').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; S.tab = b.dataset.tab; S.obj = null; render(); scrollTo(0, 0); };
 $('btnImp').onclick = () => impSheet('', '', '');
 
@@ -235,9 +265,10 @@ function renderList() {
   const bs = (o) => { const P = PT0[o.anorm]; if (!P) return o; const r = { st: null, pz: null, dz: null, m2: null, gads: null, kad: false };
     P.forEach(x => { const y = BY[x.anorm]; if (!y) return; if (y.kad_nr || y.kad_t) r.kad = true; if (y.st != null) r.st = Math.max(r.st || 0, y.st); if (y.pz != null) r.pz = Math.max(r.pz || 0, y.pz);
       if (y.dz != null) r.dz = (r.dz || 0) + y.dz; if (y.m2 != null) r.m2 = (r.m2 || 0) + y.m2; if (y.gads) r.gads = r.gads ? Math.min(r.gads, y.gads) : y.gads; }); return r; };
-  const RG = { st: [['1-2', '1–2 stāvi', 1, 2], ['3-5', '3–5 stāvi', 3, 5], ['6-9', '6–9 stāvi', 6, 9], ['10+', '10+ stāvi', 10, 1e9]],
-    dz: [['0-20', 'līdz 20 dzīvokļiem', 0, 20], ['21-60', '21–60 dzīvokļi', 21, 60], ['61-120', '61–120 dzīvokļi', 61, 120], ['121+', '121+ dzīvokļi', 121, 1e9]],
-    gads: [['-1945', 'būvēta līdz 1945', 0, 1945], ['1946-1990', 'būvēta 1946–1990', 1946, 1990], ['1991-2010', 'būvēta 1991–2010', 1991, 2010], ['2011+', 'būvēta 2011+', 2011, 9999]] };
+  const ST = L3(' stāvi', ' этажей', ' floors'), DZ = L3(' dzīvokļi', ' квартир', ' apartments'), BV = L3('būvēta ', 'построен ', 'built ');
+  const RG = { st: [['1-2', '1–2' + L3(' stāvi', ' этажа', ' floors'), 1, 2], ['3-5', '3–5' + ST, 3, 5], ['6-9', '6–9' + ST, 6, 9], ['10+', '10+' + ST, 10, 1e9]],
+    dz: [['0-20', L3('līdz 20 dzīvokļiem', 'до 20 квартир', 'up to 20 apartments'), 0, 20], ['21-60', '21–60' + DZ, 21, 60], ['61-120', '61–120' + DZ, 61, 120], ['121+', '121+' + DZ, 121, 1e9]],
+    gads: [['-1945', L3('būvēta līdz 1945', 'построен до 1945', 'built before 1945'), 0, 1945], ['1946-1990', BV + '1946–1990', 1946, 1990], ['1991-2010', BV + '1991–2010', 1991, 2010], ['2011+', BV + '2011+', 2011, 9999]] };
   const inR = (k, v) => { if (!F[k]) return true; if (F[k] === '-') return !v; const r = RG[k].find(x => x[0] === F[k]); return !!r && v != null && v >= r[2] && v <= r[3]; };
   const yn = (k, b) => !F[k] || (F[k] === '+' ? b : !b);
   let L = O.filter(o => (!q || akeyN(o.adrese + ' ' + (o.kad_nr || '') + ' ' + (o.grupa || '') + ' ' + (o.vaditajs || '')).indexOf(q) !== -1)
@@ -248,41 +279,43 @@ function renderList() {
   if (F.so) { const k = { dz: 'dz', st: 'st', m2: 'm2', g: 'gads', 'g-': 'gads' }[F.so];
     L = L.slice().sort(F.so === 'a' ? (a, b) => a.adrese.localeCompare(b.adrese, 'lv', { numeric: true }) : F.so === 'g-' ? (a, b) => (bs(a)[k] || 9999) - (bs(b)[k] || 9999) : (a, b) => (bs(b)[k] || 0) - (bs(a)[k] || 0)); }
   S.L = L;
-  const bm = (o) => { const b = bs(o), m = [b.st ? b.st + ' st.' : '', b.dz ? b.dz + ' dz.' : '', b.gads ? b.gads + '.' : ''].filter(Boolean).join(' · '); return m ? ' · ' + m : ''; };
+  const bm = (o) => { const b = bs(o), m = [b.st ? b.st + L3(' st.', ' эт.', ' fl.') : '', b.dz ? b.dz + L3(' dz.', ' кв.', ' apt.') : '', b.gads ? b.gads + L3('.', ' г.', '') : ''].filter(Boolean).join(' · '); return m ? ' · ' + m : ''; };
   const nX = ['st', 'dz', 'gads', 'kd', 'dc', 'pz', 'ap', 'so'].filter(k => F[k]).length, nAll = Object.keys(F).filter(k => F[k]).length, open = S.more || nX;
-  const opt = (k, v, l) => `<option value="${v}" ${F[k] === v ? 'selected' : ''}>${l}</option>`, rs = (k, l, a) => `<select data-f="${k}" aria-label="${a}"><option value="">${l}</option>${RG[k].map(r => opt(k, r[0], r[1])).join('')}${opt(k, '-', 'nav datu')}</select>`;
-  const more = `<div class="afil"><button class="pill${nX ? ' dk' : ''}" id="fMore">${open ? '− Mazāk filtru' : '+ Vairāk filtru'}${nX ? ' · ' + nX : ''}</button>${nAll ? '<button class="pill" id="fClr">Notīrīt filtrus</button>' : ''}</div>
-    ${open ? `<div class="afil" id="oF2">${rs('st', 'Stāvi: visi', 'Stāvi')}${rs('dz', 'Dzīvokļi: visi', 'Dzīvokļi')}${rs('gads', 'Būvgads: visi', 'Būvgads')}
-      <select data-f="kd" aria-label="Kadastrs"><option value="">Kadastrs: visi</option>${opt('kd', '+', 'Ar kadastra datiem')}${opt('kd', '-', 'Bez kadastra datiem')}</select>
-      <select data-f="dc" aria-label="Dokumenti"><option value="">Dokumenti: visi</option>${opt('dc', '+', 'Ar dokumentiem')}${opt('dc', '-', 'Bez dokumentiem')}</select>
-      <select data-f="pz" aria-label="Pazemes stāvs"><option value="">Pagrabs: visi</option>${opt('pz', '+', 'Ar pazemes stāvu')}${opt('pz', '-', 'Bez pazemes stāva')}</select>
-      <select data-f="ap" aria-label="Apvienotie"><option value="">Mājas un apvienotie</option>${opt('ap', 'h', 'Tikai atsevišķas mājas')}${opt('ap', 'c', 'Tikai apvienotie')}</select>
-      <select data-f="so" aria-label="Kārtot"><option value="">Kārtot: kā sarakstā</option>${opt('so', 'a', 'Adrese A–Z')}${opt('so', 'dz', 'Vairāk dzīvokļu')}${opt('so', 'st', 'Vairāk stāvu')}${opt('so', 'm2', 'Lielāka platība')}${opt('so', 'g', 'Jaunākās mājas')}${opt('so', 'g-', 'Vecākās mājas')}</select></div>` : ''}`;
+  const opt = (k, v, l) => `<option value="${v}" ${F[k] === v ? 'selected' : ''}>${l}</option>`, rs = (k, l, a) => `<select data-f="${k}" aria-label="${a}"><option value="">${l}</option>${RG[k].map(r => opt(k, r[0], r[1])).join('')}${opt(k, '-', L3('nav datu', 'нет данных', 'no data'))}</select>`;
+  const more = `<div class="afil"><button class="pill${nX ? ' dk' : ''}" id="fMore">${open ? L3('− Mazāk filtru', '− Меньше фильтров', '− Fewer filters') : L3('+ Vairāk filtru', '+ Больше фильтров', '+ More filters')}${nX ? ' · ' + nX : ''}</button>${nAll ? '<button class="pill" id="fClr">' + L3('Notīrīt filtrus', 'Сбросить фильтры', 'Clear filters') + '</button>' : ''}</div>
+    ${open ? `<div class="afil" id="oF2">${rs('st', L3('Stāvi: visi', 'Этажи: все', 'Floors: all'), L3('Stāvi', 'Этажи', 'Floors'))}${rs('dz', L3('Dzīvokļi: visi', 'Квартиры: все', 'Apartments: all'), L3('Dzīvokļi', 'Квартиры', 'Apartments'))}${rs('gads', L3('Būvgads: visi', 'Год постройки: все', 'Year built: all'), L3('Būvgads', 'Год постройки', 'Year built'))}
+      <select data-f="kd" aria-label="${L3('Kadastrs', 'Кадастр', 'Cadastre')}"><option value="">${L3('Kadastrs: visi', 'Кадастр: все', 'Cadastre: all')}</option>${opt('kd', '+', L3('Ar kadastra datiem', 'С данными кадастра', 'With cadastre data'))}${opt('kd', '-', L3('Bez kadastra datiem', 'Без данных кадастра', 'Without cadastre data'))}</select>
+      <select data-f="dc" aria-label="${L3('Dokumenti', 'Документы', 'Documents')}"><option value="">${L3('Dokumenti: visi', 'Документы: все', 'Documents: all')}</option>${opt('dc', '+', L3('Ar dokumentiem', 'С документами', 'With documents'))}${opt('dc', '-', L3('Bez dokumentiem', 'Без документов', 'Without documents'))}</select>
+      <select data-f="pz" aria-label="${L3('Pazemes stāvs', 'Подземный этаж', 'Basement floor')}"><option value="">${L3('Pagrabs: visi', 'Подвал: все', 'Basement: all')}</option>${opt('pz', '+', L3('Ar pazemes stāvu', 'С подземным этажом', 'With basement'))}${opt('pz', '-', L3('Bez pazemes stāva', 'Без подземного этажа', 'Without basement'))}</select>
+      <select data-f="ap" aria-label="${L3('Apvienotie', 'Объединённые', 'Combined')}"><option value="">${L3('Mājas un apvienotie', 'Дома и объединённые', 'Houses and combined')}</option>${opt('ap', 'h', L3('Tikai atsevišķas mājas', 'Только отдельные дома', 'Single houses only'))}${opt('ap', 'c', L3('Tikai apvienotie', 'Только объединённые', 'Combined only'))}</select>
+      <select data-f="so" aria-label="${L3('Kārtot', 'Сортировка', 'Sort')}"><option value="">${L3('Kārtot: kā sarakstā', 'Порядок: как в списке', 'Sort: as listed')}</option>${opt('so', 'a', L3('Adrese A–Z', 'Адрес А–Я', 'Address A–Z'))}${opt('so', 'dz', L3('Vairāk dzīvokļu', 'Больше квартир', 'Most apartments'))}${opt('so', 'st', L3('Vairāk stāvu', 'Больше этажей', 'Most floors'))}${opt('so', 'm2', L3('Lielāka platība', 'Большая площадь', 'Largest area'))}${opt('so', 'g', L3('Jaunākās mājas', 'Новые дома', 'Newest houses'))}${opt('so', 'g-', L3('Vecākās mājas', 'Старые дома', 'Oldest houses'))}</select></div>` : ''}`;
   const VM = [...new Set(O.map(o => o.vaditajs).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'lv')), GR = [...new Set(O.map(o => o.grupa).filter(Boolean))].sort();
   const PV = [...new Set(Object.values(SV).map(x => x.parv).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'lv')), ADM = can('admin');
-  const filt = `<div class="afil" id="oF"><select data-f="v" aria-label="Vadītājs"><option value="">Visi vadītāji</option><option value="-" ${F.v === '-' ? 'selected' : ''}>Bez vadītāja</option>${VM.map(m => `<option ${F.v === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
-    <select data-f="g" aria-label="Grupa"><option value="">Visas grupas</option>${GR.map(g => `<option ${F.g === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>
-    ${can('vaditajs') ? `<select data-f="k" aria-label="Piekļuve"><option value="">Piekļuve: visi</option><option value="+" ${F.k === '+' ? 'selected' : ''}>Ar piekļuvi</option><option value="-" ${F.k === '-' ? 'selected' : ''}>Bez piekļuves</option></select>` : ''}
-    <select data-f="s" aria-label="Pakalpojums"><option value="">Pakalpojumi: visi</option>${Object.keys(N).map(k => `<option value="${k}" ${F.s === k ? 'selected' : ''}>Ir: ${esc(N[k])}</option><option value="-${k}" ${F.s === '-' + k ? 'selected' : ''}>Nav: ${esc(N[k])}</option>`).join('')}</select>
-    <select data-f="p" aria-label="Pārvaldnieks"><option value="">Visi pārvaldnieki</option><option value="-" ${F.p === '-' ? 'selected' : ''}>Bez pārvaldnieka</option>${PV.map(m => `<option ${F.p === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
+  const filt = `<div class="afil" id="oF"><select data-f="v" aria-label="${L3('Vadītājs', 'Руководитель', 'Supervisor')}"><option value="">${L3('Visi vadītāji', 'Все руководители', 'All supervisors')}</option><option value="-" ${F.v === '-' ? 'selected' : ''}>${L3('Bez vadītāja', 'Без руководителя', 'No supervisor')}</option>${VM.map(m => `<option ${F.v === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
+    <select data-f="g" aria-label="${L3('Grupa', 'Группа', 'Group')}"><option value="">${L3('Visas grupas', 'Все группы', 'All groups')}</option>${GR.map(g => `<option ${F.g === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>
+    ${can('vaditajs') ? `<select data-f="k" aria-label="${L3('Piekļuve', 'Доступ', 'Access')}"><option value="">${L3('Piekļuve: visi', 'Доступ: все', 'Access: all')}</option><option value="+" ${F.k === '+' ? 'selected' : ''}>${L3('Ar piekļuvi', 'С доступом', 'With access')}</option><option value="-" ${F.k === '-' ? 'selected' : ''}>${L3('Bez piekļuves', 'Без доступа', 'Without access')}</option></select>` : ''}
+    <select data-f="s" aria-label="${L3('Pakalpojums', 'Услуга', 'Service')}"><option value="">${L3('Pakalpojumi: visi', 'Услуги: все', 'Services: all')}</option>${Object.keys(N).map(k => `<option value="${k}" ${F.s === k ? 'selected' : ''}>${L3('Ir', 'Есть', 'Has')}: ${esc(SVN(k, N[k]))}</option><option value="-${k}" ${F.s === '-' + k ? 'selected' : ''}>${L3('Nav', 'Нет', 'No')}: ${esc(SVN(k, N[k]))}</option>`).join('')}</select>
+    <select data-f="p" aria-label="${L3('Pārvaldnieks', 'Управляющий', 'Property manager')}"><option value="">${L3('Visi pārvaldnieki', 'Все управляющие', 'All property managers')}</option><option value="-" ${F.p === '-' ? 'selected' : ''}>${L3('Bez pārvaldnieka', 'Без управляющего', 'No property manager')}</option>${PV.map(m => `<option ${F.p === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
     ${more}
-    ${ADM && L.length ? (() => { const n = S.sel.size, tgt = n ? n + ' atzīmētajiem' : L.length + ' objektiem';
-      return `<div class="afil"><button class="pill${S.selOn ? ' dk' : ''}" id="selT"><span class="bx" aria-hidden="true">${S.selOn ? '✓' : ''}</span>${S.selOn ? 'Beigt atzīmēšanu' : 'Atzīmēt objektus'}</button>${S.selOn ? `<button class="pill" id="selAll">Atzīmēt redzamos (${L.length})</button>${n ? `<button class="pill" id="selClr">Notīrīt (${n})</button>` : ''}` : ''}<button class="pill${n >= 2 ? ' dk' : ''}" id="selJoin">${n >= 2 ? 'Apvienot ' + n + ' objektus' : '⧉ Apvienot objektus'}</button></div>
-      <div class="afil"><button class="pill" data-bulk="mgr">Vadītājs ${tgt}</button><button class="pill" data-bulk="parv">Pārvaldnieks ${tgt}</button><button class="pill" data-bulk="svc">Pakalpojumi ${tgt}</button></div>`; })() : ''}`;
+    ${ADM && L.length ? (() => { const n = S.sel.size, tgt = n ? L3(n + ' atzīmētajiem', 'для ' + PLN(n, [], ['отмеченного', 'отмеченных', 'отмеченных'], []), 'for ' + n + ' selected') : L3(L.length + ' objektiem', 'для ' + PLN(L.length, [], W_OBJG[1], []), 'for ' + PLN(L.length, [], [], W_OBJ[2]));
+      return `<div class="afil"><button class="pill${S.selOn ? ' dk' : ''}" id="selT"><span class="bx" aria-hidden="true">${S.selOn ? '✓' : ''}</span>${S.selOn ? L3('Beigt atzīmēšanu', 'Закончить выбор', 'Stop selecting') : L3('Atzīmēt objektus', 'Выбрать объекты', 'Select properties')}</button>${S.selOn ? `<button class="pill" id="selAll">${L3('Atzīmēt redzamos', 'Выбрать видимые', 'Select visible')} (${L.length})</button>${n ? `<button class="pill" id="selClr">${L3('Notīrīt', 'Сбросить', 'Clear')} (${n})</button>` : ''}` : ''}<button class="pill${n >= 2 ? ' dk' : ''}" id="selJoin">${n >= 2 ? L3('Apvienot ' + n + ' objektus', 'Объединить ' + PLN(n, [], W_OBJ[1], []), 'Combine ' + n + ' properties') : L3('⧉ Apvienot objektus', '⧉ Объединить объекты', '⧉ Combine properties')}</button></div>
+      <div class="afil"><button class="pill" data-bulk="mgr">${L3('Vadītājs', 'Руководитель', 'Supervisor')} ${tgt}</button><button class="pill" data-bulk="parv">${L3('Pārvaldnieks', 'Управляющий', 'Property manager')} ${tgt}</button><button class="pill" data-bulk="svc">${L3('Pakalpojumi', 'Услуги', 'Services')} ${tgt}</button></div>`; })() : ''}`;
   const PT = S.D.parts || {}, isC = (o) => !!PT[o.anorm], hasK = (o) => !!(o.kad_nr || o.kad_t);
   const houses = O.filter(o => !isC(o)), withKad = houses.filter(hasK).length, KS = new Set(O.filter(hasK).map(o => o.anorm));
   const row = (o) => { const P = PT[o.anorm];
     const ck = S.selOn && ADM, on = ck && S.sel.has(o.anorm);
     return `<button class="obj${on ? ' on' : ''}" data-a="${esc(o.anorm)}"${ck ? ` aria-pressed="${on}"` : ''}>${ck ? '<span class="ck">✓</span>' : `<span class="n">${HOUSE}</span>`}
-      <span class="tx"><b${P ? ' style="white-space:normal"' : ''}>${esc(o.adrese)}</b><span>${P ? `Apvienots · ${P.length} ${P.length === 1 ? 'māja' : 'mājas'} · kadastrs ${P.filter(x => KS.has(x.anorm)).length}/${P.length}` : esc(o.grupa || '') + (o.vaditajs ? ' · ' + esc(o.vaditajs) : '') + (sv(o).parv ? ' · 🏢 ' + esc(sv(o).parv) : '') + (o.pk ? ' · 🔑' : '')}${bm(o)}</span></span>
-      ${P ? '' : hasK(o) ? `<span class="chip ok">${o.kad_nr ? esc(o.kad_nr) : 'Kadastrs ✓'}</span>` : '<span class="chip">nav kadastra</span>'}${o.docs ? `<span class="chip">${o.docs} dok.</span>` : ''}</button>`; };
+      <span class="tx"><b${P ? ' style="white-space:normal"' : ''}>${esc(o.adrese)}</b><span>${P ? `${L3('Apvienots', 'Объединён', 'Combined')} · ${L3(P.length + ' ' + (P.length === 1 ? 'māja' : 'mājas'), PLN(P.length, [], W_HOUSE[1], []), PLN(P.length, [], [], W_HOUSE[2]))} · ${L3('kadastrs', 'кадастр', 'cadastre')} ${P.filter(x => KS.has(x.anorm)).length}/${P.length}` : esc(o.grupa || '') + (o.vaditajs ? ' · ' + esc(o.vaditajs) : '') + (sv(o).parv ? ' · 🏢 ' + esc(sv(o).parv) : '') + (o.pk ? ' · 🔑' : '')}${bm(o)}</span></span>
+      ${P ? '' : hasK(o) ? `<span class="chip ok">${o.kad_nr ? esc(o.kad_nr) : L3('Kadastrs ✓', 'Кадастр ✓', 'Cadastre ✓')}</span>` : '<span class="chip">' + L3('nav kadastra', 'нет кадастра', 'no cadastre') + '</span>'}${o.docs ? `<span class="chip">${o.docs} ${L3('dok.', 'док.', 'docs')}</span>` : ''}</button>`; };
   const LH = L.filter(o => !isC(o)), LC = L.filter(isC);
-  $('view').innerHTML = `<h1 class="pt">Objekti</h1>
-    <div class="search"><input id="q" type="search" placeholder="Meklēt adresi, vadītāju vai kadastra nr." value="${esc(S.q)}" aria-label="Meklēt">${ADM ? '<button class="pill dk" id="oNew">+ Jauns objekts</button>' : ''}</div>
+  $('view').innerHTML = `<h1 class="pt">${L3('Objekti', 'Объекты', 'Properties')}</h1>
+    <div class="search"><input id="q" type="search" placeholder="${L3('Meklēt adresi, vadītāju vai kadastra nr.', 'Адрес, руководитель, кадастр', 'Address, supervisor, cadastre no.')}" value="${esc(S.q)}" aria-label="${L3('Meklēt', 'Поиск', 'Search')}">${ADM ? '<button class="pill dk" id="oNew">' + L3('+ Jauns objekts', '+ Новый объект', '+ New property') + '</button>' : ''}</div>
     ${filt}
-    <p class="meta" style="margin:0 0 10px 4px">${L.length === O.length ? O.length + ' objekti' : L.length + ' no ' + O.length + ' objektiem'} · ar kadastra datiem ${withKad} no ${houses.length} mājām · apvienotie ${O.length - houses.length}</p>
-    <div class="list">${LH.slice(0, 300).map(row).join('') || (LC.length ? '' : '<div class="empty">Nekas nav atrasts</div>')}</div>
-    ${LC.length ? `<div class="sec"><h2>Apvienotie objekti <small style="font-size:14px;color:var(--ink3)">${LC.length}</small></h2></div><p class="hint" style="margin:-4px 0 10px 4px">Vairākas mājas zem vienas adreses (līgums, klients, grafiki). Kadastrs — katrai mājai atsevišķi.</p><div class="list">${LC.slice(0, 300).map(row).join('')}</div>` : ''}`;
+    <p class="meta" style="margin:0 0 10px 4px">${L3((L.length === O.length ? O.length + ' objekti' : L.length + ' no ' + O.length + ' objektiem') + ` · ar kadastra datiem ${withKad} no ${houses.length} mājām · apvienotie ${O.length - houses.length}`,
+      (L.length === O.length ? PLN(O.length, [], W_OBJ[1], []) : L.length + ' из ' + PLN(O.length, [], W_OBJG[1], [])) + ` · с данными кадастра ${withKad} из ${houses.length} · объединённых ${O.length - houses.length}`,
+      (L.length === O.length ? PLN(O.length, [], [], W_OBJ[2]) : L.length + ' of ' + PLN(O.length, [], [], W_OBJ[2])) + ` · cadastre data ${withKad} of ${houses.length} houses · combined ${O.length - houses.length}`)}</p>
+    <div class="list">${LH.slice(0, 300).map(row).join('') || (LC.length ? '' : '<div class="empty">' + L3('Nekas nav atrasts', 'Ничего не найдено', 'Nothing found') + '</div>')}</div>
+    ${LC.length ? `<div class="sec"><h2>${L3('Apvienotie objekti', 'Объединённые объекты', 'Combined properties')} <small style="font-size:14px;color:var(--ink3)">${LC.length}</small></h2></div><p class="hint" style="margin:-4px 0 10px 4px">${L3('Vairākas mājas zem vienas adreses (līgums, klients, grafiki). Kadastrs — katrai mājai atsevišķi.', 'Несколько домов под одним адресом (договор, клиент, графики). Кадастр — для каждого дома отдельно.', 'Several houses under one address (contract, client, schedules). Cadastre — separately for each house.')}</p><div class="list">${LC.slice(0, 300).map(row).join('')}</div>` : ''}`;
   const qi = $('q'); qi.oninput = () => { S.q = qi.value; const p = qi.selectionStart; renderList(); const n = $('q'); n.focus(); n.setSelectionRange(p, p); };
   $('view').querySelectorAll('.list').forEach(l => l.onclick = (e) => { const b = e.target.closest('[data-a]'); if (!b) return;
     if (S.selOn && ADM) { const a = b.dataset.a; S.sel.has(a) ? S.sel.delete(a) : S.sel.add(a); const y = scrollY; renderList(); scrollTo(0, y); } else openObj(b.dataset.a); });
@@ -290,7 +323,7 @@ function renderList() {
   if ($('selAll')) $('selAll').onclick = () => { L.forEach(o => S.sel.add(o.anorm)); renderList(); };
   if ($('selClr')) $('selClr').onclick = () => { S.sel.clear(); renderList(); };
   if ($('selJoin')) $('selJoin').onclick = () => { if (S.sel.size >= 2) return joinObjs(O.filter(o => S.sel.has(o.anorm)));
-    if (!S.selOn) { S.selOn = true; renderList(); } toast('Atzīmējiet mājas, kuras apvienot (vismaz 2), un spiediet «Apvienot» vēlreiz'); };
+    if (!S.selOn) { S.selOn = true; renderList(); } toast(L3('Atzīmējiet mājas, kuras apvienot (vismaz 2), un spiediet «Apvienot» vēlreiz', 'Отметьте дома для объединения (минимум 2) и нажмите «Объединить» ещё раз', 'Select the houses to combine (at least 2) and press «Combine» again')); };
   $('view').querySelectorAll('#oF, #oF2').forEach(x => x.onchange = (e) => { const el = e.target.closest('[data-f]'); if (el) { S.F[el.dataset.f] = el.value; renderList(); } });
   $('fMore').onclick = () => { S.more = !(S.more || ['st', 'dz', 'gads', 'kd', 'dc', 'pz', 'ap', 'so'].some(k => S.F[k])); if (!S.more) ['st', 'dz', 'gads', 'kd', 'dc', 'pz', 'ap', 'so'].forEach(k => delete S.F[k]); renderList(); };
   $('view').querySelectorAll('select[data-f]').forEach(x => x.classList.toggle('on', !!x.value));   // aktīvais filtrs — tumšs
@@ -305,8 +338,8 @@ async function openObj(a) {
 }
 function renderObj() {
   const R = S.obj, o = R.obj;
-  $('view').innerHTML = `<button class="back" id="back">‹ Visi objekti</button><h1 class="pt">${esc(o.adrese)}</h1>
-    <div class="seg" id="otab">${[['info', 'Objekts'], ['kad', 'Kadastrs'], ['doc', 'Dokumenti' + (R.docs.length ? ' · ' + R.docs.length : '')], ['hist', 'Vēsture']].map(([k, l]) => `<button data-o="${k}" class="${S.otab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+  $('view').innerHTML = `<button class="back" id="back">‹ ${L3('Visi objekti', 'Все объекты', 'All properties')}</button><h1 class="pt">${esc(o.adrese)}</h1>
+    <div class="seg" id="otab">${[['info', L3('Objekts', 'Объект', 'Property')], ['kad', L3('Kadastrs', 'Кадастр', 'Cadastre')], ['doc', L3('Dokumenti', 'Документы', 'Documents') + (R.docs.length ? ' · ' + R.docs.length : '')], ['hist', L3('Vēsture', 'История', 'History')]].map(([k, l]) => `<button data-o="${k}" class="${S.otab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <div id="opane"></div>`;
   $('back').onclick = () => { S.obj = null; render(); };
   $('otab').onclick = (e) => { const b = e.target.closest('[data-o]'); if (b) { S.otab = b.dataset.o; renderObj(); } };
@@ -330,11 +363,11 @@ const pkJoin = (kop, H) => [kop.trim()].concat(H.filter(h => h.t.trim()).map(h =
 /* Atrašanās vieta: Mājas lieta = vienīgais koordinātu avots (obj_info.lat/lng); admins pārvelk punktu */
 let LFL = null;
 const leaflet = () => LFL || (LFL = new Promise((res, rej) => { if (window.L && L.map) return res(); const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(c);
-  const j = document.createElement('script'); j.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; j.onload = res; j.onerror = () => { LFL = null; rej(new Error('Karte neielādējās')); }; document.head.appendChild(j); }));
-const GEO_SRC = { osm: 'Pēc adreses (OpenStreetMap)', app: 'Pārņemts no lietotnes', apv: 'Apvienotās mājas — centrs', roka: 'Precizēts ar roku', nav: 'Pēc adreses neatrada — pārvelciet punktu' };
-const geoCard = (o, ed) => `<div class="oh">Atrašanās vieta</div><div id="geoMap" class="geomap" role="img" aria-label="Karte"></div>
-  <p class="hint" id="geoInf" style="margin:6px 0 0">${o.lat ? esc(GEO_SRC[o.geo_src] || '') + (ed ? ' · punktu var pārvilkt' : '') : o.geo_src === 'nav' ? GEO_SRC.nav : 'Vēl nav noteikts — atradīsies dažu minūšu laikā'}</p>
-  ${ed ? `<div class="row2c b" id="geoAct" style="margin-top:8px"><button type="button" class="pill dk" id="geoS" hidden>Saglabāt punktu</button><button type="button" class="pill" id="geoX" hidden>Atcelt</button><button type="button" class="pill" id="geoA">Atrast pēc adreses</button></div>` : ''}`;
+  const j = document.createElement('script'); j.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; j.onload = res; j.onerror = () => { LFL = null; rej(new Error(L3('Karte neielādējās', 'Карта не загрузилась', 'Map did not load'))); }; document.head.appendChild(j); }));
+const GEO_T = () => ({ osm: L3('Pēc adreses (OpenStreetMap)', 'По адресу (OpenStreetMap)', 'By address (OpenStreetMap)'), app: L3('Pārņemts no lietotnes', 'Взято из приложения', 'Taken from an app'), apv: L3('Apvienotās mājas — centrs', 'Объединённые дома — центр', 'Combined houses — centre'), roka: L3('Precizēts ar roku', 'Уточнено вручную', 'Set manually'), nav: L3('Pēc adreses neatrada — pārvelciet punktu', 'По адресу не найдено — перетащите точку', 'Not found by address — drag the pin') });
+const geoCard = (o, ed) => { const GEO_SRC = GEO_T(); return `<div class="oh">${L3('Atrašanās vieta', 'Местоположение', 'Location')}</div><div id="geoMap" class="geomap" role="img" aria-label="${L3('Karte', 'Карта', 'Map')}"></div>
+  <p class="hint" id="geoInf" style="margin:6px 0 0">${o.lat ? esc(GEO_SRC[o.geo_src] || '') + (ed ? L3(' · punktu var pārvilkt', ' · точку можно перетащить', ' · the pin can be dragged') : '') : o.geo_src === 'nav' ? GEO_SRC.nav : L3('Vēl nav noteikts — atradīsies dažu minūšu laikā', 'Ещё не определено — найдётся через несколько минут', 'Not set yet — will be found in a few minutes')}</p>
+  ${ed ? `<div class="row2c b" id="geoAct" style="margin-top:8px"><button type="button" class="pill dk" id="geoS" hidden>${L3('Saglabāt punktu', 'Сохранить точку', 'Save pin')}</button><button type="button" class="pill" id="geoX" hidden>${L3('Atcelt', 'Отмена', 'Cancel')}</button><button type="button" class="pill" id="geoA">${L3('Atrast pēc adreses', 'Найти по адресу', 'Find by address')}</button></div>` : ''}`; };
 async function geoInit(R, ed) {
   const o = R.obj, el = $('geoMap'); if (!el) return;
   try { await leaflet(); } catch (e) { el.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
@@ -347,32 +380,34 @@ async function geoInit(R, ed) {
   const mk = L.marker(ll, { draggable: !!ed, keyboard: !!ed, title: o.adrese }).addTo(m);
   if (!ed) return;
   const sv = $('geoS'), cx = $('geoX'); let pos = null;
-  mk.on('dragend', () => { pos = mk.getLatLng(); sv.hidden = false; cx.hidden = false; $('geoInf').textContent = 'Jauns punkts — spiediet «Saglabāt punktu»'; });
+  mk.on('dragend', () => { pos = mk.getLatLng(); sv.hidden = false; cx.hidden = false; $('geoInf').textContent = L3('Jauns punkts — spiediet «Saglabāt punktu»', 'Новая точка — нажмите «Сохранить точку»', 'New pin — press «Save pin»'); });
   m.on('click', (e) => { mk.setLatLng(e.latlng); mk.fire('dragend'); });
-  cx.onclick = () => { pos = null; mk.setLatLng(ll); sv.hidden = true; cx.hidden = true; $('geoInf').textContent = has ? GEO_SRC[o.geo_src] || '' : ''; };
+  cx.onclick = () => { pos = null; mk.setLatLng(ll); sv.hidden = true; cx.hidden = true; $('geoInf').textContent = has ? GEO_T()[o.geo_src] || '' : ''; };
   const done = (r, msg) => { Object.assign(o, { lat: r.lat, lng: r.lng, geo_src: r.geo_src }); toast(msg); paneInfo(); };
-  sv.onclick = async () => { if (!pos) return; busy(sv, 'Saglabā…'); try { done(await call('geoSave', { anorm: o.anorm, lat: pos.lat, lng: pos.lng }), 'Punkts saglabāts — visas lietotnes to lietos'); } catch (e) { unbusy(sv); toast(e.message, 'err'); } };
-  $('geoA').onclick = async () => { if (o.geo_src === 'roka' && !confirm('Atcelt ar roku precizēto punktu un atrast pēc adreses?')) return; const b = $('geoA'); busy(b, 'Meklē…'); try { const r = await call('geoAuto', { anorm: o.anorm }); done(r, r.lat ? 'Punkts atrasts pēc adreses' : 'Pēc adreses neatrada — pārvelciet punktu'); } catch (e) { unbusy(b); toast(e.message, 'err'); } };
+  sv.onclick = async () => { if (!pos) return; busy(sv, SAV()); try { done(await call('geoSave', { anorm: o.anorm, lat: pos.lat, lng: pos.lng }), L3('Punkts saglabāts — visas lietotnes to lietos', 'Точка сохранена — её будут использовать все приложения', 'Pin saved — all apps will use it')); } catch (e) { unbusy(sv); toast(e.message, 'err'); } };
+  $('geoA').onclick = async () => { if (o.geo_src === 'roka' && !confirm(L3('Atcelt ar roku precizēto punktu un atrast pēc adreses?', 'Отменить точку, уточнённую вручную, и найти по адресу?', 'Discard the manually set pin and find by address?'))) return; const b = $('geoA'); busy(b, L3('Meklē…', 'Поиск…', 'Searching…')); try { const r = await call('geoAuto', { anorm: o.anorm }); done(r, r.lat ? L3('Punkts atrasts pēc adreses', 'Точка найдена по адресу', 'Pin found by address') : GEO_T().nav); } catch (e) { unbusy(b); toast(e.message, 'err'); } };
 }
 /* Pakalpojumu dati — vienīgā vieta, kur tos labo (lietotnes tikai lasa). Lietotnē objekts parādās tikai ar aizpildītiem laukiem. */
 const S_TEH = ['Traktors', 'Frontālais iekrāvējs', 'Mini traktors', 'Ar rokām'], L_KAS = ['Uzkopēja', 'Brigāde', 'Katošana', 'Alpīnisti'];
 const SVC_ORD = ['sniegs', 'zale', 'logi', 'darz', 'pazemes'];
 const svcOk = { sniegs: (v) => !!v.tehnika, zale: (v) => v.m2 > 0, logi: (v) => v.qty > 0, darz: (v) => (v.zonas || []).length > 0, pazemes: (v) => v.m2 > 0 };
-const svcSum = (k, v) => !v || !svcOk[k](v) ? '' : ({ sniegs: () => v.tehnika, zale: () => nf(v.m2) + ' m²' + (v.reizes ? ' · ' + v.reizes + '× mēnesī' : ''), logi: () => nf(v.qty) + ' logi' + (v.reizes ? ' · ' + v.reizes + '× gadā' : '') + (v.kas ? ' · ' + v.kas : ''),
-  darz: () => v.zonas.length + (v.zonas.length === 1 ? ' zona' : ' zonas') + (v.reizes ? ' · ' + v.reizes + '× mēnesī' : ''), pazemes: () => nf(v.m2) + ' m²' + (v.limeni ? ' · ' + v.limeni + ' līm.' : '') + (v.reizes ? ' · ' + v.reizes + '× gadā' : '') })[k]();
+const svcSum = (k, v) => { if (!v || !svcOk[k](v)) return ''; const MO = L3('× mēnesī', '× в месяц', '× a month'), YR = L3('× gadā', '× в год', '× a year');
+  return ({ sniegs: () => VT(v.tehnika), zale: () => nf(v.m2) + ' m²' + (v.reizes ? ' · ' + v.reizes + MO : ''), logi: () => L3(nf(v.qty) + ' logi', PLN(+v.qty, [], ['окно', 'окна', 'окон'], []), PLN(+v.qty, [], [], ['window', 'windows'])) + (v.reizes ? ' · ' + v.reizes + YR : '') + (v.kas ? ' · ' + VT(v.kas) : ''),
+  darz: () => L3(v.zonas.length + (v.zonas.length === 1 ? ' zona' : ' zonas'), PLN(v.zonas.length, [], ['зона', 'зоны', 'зон'], []), PLN(v.zonas.length, [], [], ['zone', 'zones'])) + (v.reizes ? ' · ' + v.reizes + MO : ''), pazemes: () => nf(v.m2) + ' m²' + (v.limeni ? ' · ' + v.limeni + L3(' līm.', ' ур.', ' lvl') : '') + (v.reizes ? ' · ' + v.reizes + YR : '') })[k](); };
 const numF = (id, l, v, ph, step) => `<div class="f"><label for="${id}">${l}</label><input id="${id}" type="number" min="0" step="${step || 1}" inputmode="decimal" value="${v ? esc(v) : ''}" placeholder="${ph || ''}"></div>`;
-const chipR = (nm, L, v) => `<div class="chips" role="radiogroup">${L.map(x => `<label class="ochk"><input type="radio" name="${nm}" value="${esc(x)}" ${v === x ? 'checked' : ''}>${esc(x)}</label>`).join('')}</div>`;
-const zRowM = (z, i) => `<div class="oarow zrow" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) 40px"><input data-zk="zona" maxlength="60" value="${esc(z.zona || '')}" placeholder="Zona" aria-label="Zona"><input data-zk="augi" maxlength="200" value="${esc(z.augi || '')}" placeholder="Augi" aria-label="Augi"><input data-zk="laist" maxlength="60" value="${esc(z.laist || '')}" placeholder="Laistīšana" aria-label="Laistīšana"><button type="button" class="odel" data-zrm="${i}" aria-label="Noņemt">×</button></div>`;
+const chipR = (nm, L, v) => `<div class="chips" role="radiogroup">${L.map(x => `<label class="ochk"><input type="radio" name="${nm}" value="${esc(x)}" ${v === x ? 'checked' : ''}>${esc(VT(x))}</label>`).join('')}</div>`;
+const zRowM = (z, i) => `<div class="oarow zrow" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) 40px"><input data-zk="zona" maxlength="60" value="${esc(z.zona || '')}" placeholder="${L3('Zona', 'Зона', 'Zone')}" aria-label="${L3('Zona', 'Зона', 'Zone')}"><input data-zk="augi" maxlength="200" value="${esc(z.augi || '')}" placeholder="${L3('Augi', 'Растения', 'Plants')}" aria-label="${L3('Augi', 'Растения', 'Plants')}"><input data-zk="laist" maxlength="60" value="${esc(z.laist || '')}" placeholder="${L3('Laistīšana', 'Полив', 'Watering')}" aria-label="${L3('Laistīšana', 'Полив', 'Watering')}"><button type="button" class="odel" data-zrm="${i}" aria-label="${L3('Noņemt', 'Убрать', 'Remove')}">×</button></div>`;
 function svcFields(k, v) {
-  v = v || {}; const miss = svcOk[k](v) ? '' : '<p class="hint" style="margin:0 0 8px;color:var(--bad)">Aizpildiet — līdz tam objekts lietotnē nav redzams.</p>';
+  v = v || {}; const miss = svcOk[k](v) ? '' : '<p class="hint" style="margin:0 0 8px;color:var(--bad)">' + L3('Aizpildiet — līdz tam objekts lietotnē nav redzams.', 'Заполните — до этого объект в приложении не виден.', 'Fill in — until then the property is not shown in the app.') + '</p>';
+  const RM = L3('Reizes mēnesī sezonā', 'Раз в месяц в сезон', 'Times a month in season'), RY = L3('Reizes gadā', 'Раз в год', 'Times a year');
   const body = ({
-    sniegs: () => `<div class="f" style="margin-bottom:4px"><label>Tehnika</label></div>${chipR('sfTeh', S_TEH, v.tehnika)}<p class="hint" style="margin-top:6px">Maršrutu un secību kārto Sniega lietotnē.</p>`,
-    zale: () => `<div class="row2c">${numF('sfZm', 'Zāliena platība, m²', v.m2, 'piem. 850', '0.1')}${numF('sfZr', 'Reizes mēnesī sezonā', v.reizes, 'piem. 3')}</div>`,
-    logi: () => `<div class="row2c">${numF('sfLq', 'Logu skaits', v.qty, 'piem. 120')}${numF('sfLr', 'Reizes gadā', v.reizes, 'piem. 2')}</div><div class="f" style="margin-bottom:4px"><label>Kā mazgā</label></div>${chipR('sfLk', L_KAS, v.kas)}`,
-    darz: () => `<div class="row2c">${numF('sfDr', 'Reizes mēnesī sezonā', v.reizes, 'piem. 2')}</div><div class="f" style="margin-bottom:4px"><label>Zonas un augi</label></div><div id="sfDz">${(v.zonas && v.zonas.length ? v.zonas : [{}]).map(zRowM).join('')}</div><button type="button" class="pill" id="sfDzA">+ Zona</button>`,
-    pazemes: () => `<div class="row2c">${numF('sfPm', 'Platība, m²', v.m2, 'no kadastra', '0.1')}${numF('sfPl', 'Līmeņi', v.limeni, '1')}</div><div class="row2c">${numF('sfPr', 'Reizes gadā', v.reizes, 'piem. 2')}<div class="f"><label for="sfPv">Kur izlikt paziņojumu</label><input id="sfPv" maxlength="120" value="${esc(v.vieta || '')}" placeholder="kāpņu telpās un liftā"></div></div>`,
+    sniegs: () => `<div class="f" style="margin-bottom:4px"><label>${L3('Tehnika', 'Техника', 'Equipment')}</label></div>${chipR('sfTeh', S_TEH, v.tehnika)}<p class="hint" style="margin-top:6px">${L3('Maršrutu un secību kārto Sniega lietotnē.', 'Маршрут и порядок задаются в приложении «Уборка снега».', 'Route and order are set in the Snow clearing app.')}</p>`,
+    zale: () => `<div class="row2c">${numF('sfZm', L3('Zāliena platība, m²', 'Площадь газона, m²', 'Lawn area, m²'), v.m2, EG() + '850', '0.1')}${numF('sfZr', RM, v.reizes, EG() + '3')}</div>`,
+    logi: () => `<div class="row2c">${numF('sfLq', L3('Logu skaits', 'Количество окон', 'Number of windows'), v.qty, EG() + '120')}${numF('sfLr', RY, v.reizes, EG() + '2')}</div><div class="f" style="margin-bottom:4px"><label>${L3('Kā mazgā', 'Как моют', 'How washed')}</label></div>${chipR('sfLk', L_KAS, v.kas)}`,
+    darz: () => `<div class="row2c">${numF('sfDr', RM, v.reizes, EG() + '2')}</div><div class="f" style="margin-bottom:4px"><label>${L3('Zonas un augi', 'Зоны и растения', 'Zones and plants')}</label></div><div id="sfDz">${(v.zonas && v.zonas.length ? v.zonas : [{}]).map(zRowM).join('')}</div><button type="button" class="pill" id="sfDzA">${L3('+ Zona', '+ Зона', '+ Zone')}</button>`,
+    pazemes: () => `<div class="row2c">${numF('sfPm', L3('Platība, m²', 'Площадь, m²', 'Area, m²'), v.m2, L3('no kadastra', 'из кадастра', 'from cadastre'), '0.1')}${numF('sfPl', L3('Līmeņi', 'Уровни', 'Levels'), v.limeni, '1')}</div><div class="row2c">${numF('sfPr', RY, v.reizes, EG() + '2')}<div class="f"><label for="sfPv">${L3('Kur izlikt paziņojumu', 'Где вывесить объявление', 'Where to post the notice')}</label><input id="sfPv" maxlength="120" value="${esc(v.vieta || '')}" placeholder="${L3('kāpņu telpās un liftā', 'на лестницах и в лифте', 'in stairwells and the lift')}"></div></div>`,
   })[k]();
-  return `<div class="card svcf" data-sf="${k}" style="margin:10px 0 0;padding:14px 16px;background:transparent;border:2px solid var(--surf2);box-shadow:none"><b style="display:block;margin-bottom:8px">${esc(({ sniegs: 'Sniega tīrīšana', zale: 'Zāles pļaušana', logi: 'Logu mazgāšana', darz: 'Dārzniecība', pazemes: 'Pazemes stāvvieta' })[k])}</b>${miss}${body}</div>`;
+  return `<div class="card svcf" data-sf="${k}" style="margin:10px 0 0;padding:14px 16px;background:transparent;border:2px solid var(--surf2);box-shadow:none"><b style="display:block;margin-bottom:8px">${esc(L3(({ sniegs: 'Sniega tīrīšana', zale: 'Zāles pļaušana', logi: 'Logu mazgāšana', darz: 'Dārzniecība', pazemes: 'Pazemes stāvvieta' })[k], ({ sniegs: 'Уборка снега', zale: 'Покос травы', logi: 'Мойка окон', darz: 'Садовые работы', pazemes: 'Подземный паркинг' })[k], ({ sniegs: 'Snow clearing', zale: 'Grass mowing', logi: 'Window cleaning', darz: 'Gardening', pazemes: 'Underground parking' })[k]))}</b>${miss}${body}</div>`;
 }
 function svcRead(p) {
   const nv = (id) => { const e = p.querySelector('#' + id); return e ? e.value.trim() : ''; }, rv = (nm) => { const e = p.querySelector(`input[name="${nm}"]:checked`); return e ? e.value : ''; }, out = {};
@@ -389,57 +424,57 @@ async function paneInfo() {
     if (S.obj !== R || S.otab !== 'info') return; }
   const d = R.info;
   if (!can('admin')) {   // skatīšanās
-    p.innerHTML = `<div class="card"><div class="kv">${[['Adrese', o.adrese], ['Grupa', o.grupa], ['Darbu vadītājs', o.vaditajs], ['Pārvaldnieks', d.parv], ['Klients', d.klients]].filter(x => x[1]).map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}
-      ${d.dl.kods ? `<div><span>Darba laika SMS kods</span><b>${esc(d.dl.kods)}</b></div>` : ''}</div>
-      ${o.piekluve ? (R.parts ? (() => { const sp = pkSplit(o.piekluve, R.parts); return `<div class="oh">Piekļuve</div>${sp.kop ? `<div class="note" style="white-space:pre-wrap">${esc(sp.kop)}</div>` : ''}${sp.houses.filter(h => h.t).map(h => `<div class="note" style="white-space:pre-wrap;margin-top:6px"><b>${esc(h.lab)}</b><br>${esc(h.t)}</div>`).join('')}`; })() : `<div class="oh">Piekļuve</div><div class="note" style="white-space:pre-wrap">${esc(o.piekluve)}</div>`) : ''}
+    p.innerHTML = `<div class="card"><div class="kv">${[[L3('Adrese', 'Адрес', 'Address'), o.adrese], [L3('Grupa', 'Группа', 'Group'), o.grupa], [L3('Darbu vadītājs', 'Руководитель работ', 'Work supervisor'), o.vaditajs], [L3('Pārvaldnieks', 'Управляющий', 'Property manager'), d.parv], [L3('Klients', 'Клиент', 'Client'), d.klients]].filter(x => x[1]).map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}
+      ${d.dl.kods ? `<div><span>${L3('Darba laika SMS kods', 'SMS-код рабочего времени', 'Working time SMS code')}</span><b>${esc(d.dl.kods)}</b></div>` : ''}</div>
+      ${o.piekluve ? (R.parts ? (() => { const sp = pkSplit(o.piekluve, R.parts); return `<div class="oh">${L3('Piekļuve', 'Доступ', 'Access')}</div>${sp.kop ? `<div class="note" style="white-space:pre-wrap">${esc(sp.kop)}</div>` : ''}${sp.houses.filter(h => h.t).map(h => `<div class="note" style="white-space:pre-wrap;margin-top:6px"><b>${esc(h.lab)}</b><br>${esc(h.t)}</div>`).join('')}`; })() : `<div class="oh">${L3('Piekļuve', 'Доступ', 'Access')}</div><div class="note" style="white-space:pre-wrap">${esc(o.piekluve)}</div>`) : ''}
       ${geoCard(o, false)}
-      <div class="oh">Pakalpojumi</div><div class="chips">${Object.keys(d.svcNames).filter(k => d.svc[k]).map(k => { const sm = svcSum(k, (d.svcData || {})[k]); return chipL(esc(d.svcNames[k]) + (sm ? ' · ' + esc(sm) : ' · nav aizpildīts'), sm ? 'ok' : ''); }).join('') || chipL('nav atzīmētu')}</div>
-      ${d.grafiki.length ? `<div class="oh">Grafiki</div><div class="chips">${d.grafiki.map(g => chipL(esc(g.name) + (g.aktivs ? '' : ' · izslēgts'))).join('')}</div>` : ''}
-      ${d.piezimes ? `<div class="oh">Piezīmes</div><p style="margin:0;font-weight:600;white-space:pre-wrap">${esc(d.piezimes)}</p>` : ''}</div>`;
+      <div class="oh">${L3('Pakalpojumi', 'Услуги', 'Services')}</div><div class="chips">${Object.keys(d.svcNames).filter(k => d.svc[k]).map(k => { const sm = svcSum(k, (d.svcData || {})[k]); return chipL(esc(SVN(k, d.svcNames[k])) + (sm ? ' · ' + esc(sm) : L3(' · nav aizpildīts', ' · не заполнено', ' · not filled in')), sm ? 'ok' : ''); }).join('') || chipL(L3('nav atzīmētu', 'не отмечено', 'none selected'))}</div>
+      ${d.grafiki.length ? `<div class="oh">${L3('Grafiki', 'Графики', 'Schedules')}</div><div class="chips">${d.grafiki.map(g => chipL(esc(g.name) + (g.aktivs ? '' : L3(' · izslēgts', ' · выключен', ' · off')))).join('')}</div>` : ''}
+      ${d.piezimes ? `<div class="oh">${L3('Piezīmes', 'Заметки', 'Notes')}</div><p style="margin:0;font-weight:600;white-space:pre-wrap">${esc(d.piezimes)}</p>` : ''}</div>`;
     geoInit(R, false); return;
   }
   const M = S.M, mgrs = M.mgrs.slice(); if (o.vaditajs && mgrs.indexOf(o.vaditajs) === -1) mgrs.unshift(o.vaditajs);
   const groups = [...new Set(M.objects.map(x => x.grupa).filter(Boolean))], AM = [...new Set((M.amati || []).concat(['Sētnieks', 'Apkopēja']))];
   let algas = d.algas.slice();
-  const algRow = (a, k) => `<div class="oarow" data-k="${k}"><input class="oam" list="oAmL" value="${esc(a.amats || '')}" placeholder="Amats" aria-label="Amats"><input class="oal" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(a.alga || '')}" placeholder="€" aria-label="Alga">
-    <select class="osl" aria-label="Slodze"><option value="">slodze</option>${AMS.map(x => `<option ${a.slodze === x ? 'selected' : ''}>${x}</option>`).join('')}</select><button type="button" class="odel" aria-label="Noņemt">×</button></div>`;
+  const algRow = (a, k) => `<div class="oarow" data-k="${k}"><input class="oam" list="oAmL" value="${esc(a.amats || '')}" placeholder="${L3('Amats', 'Должность', 'Position')}" aria-label="${L3('Amats', 'Должность', 'Position')}"><input class="oal" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(a.alga || '')}" placeholder="€" aria-label="${L3('Alga', 'Зарплата', 'Salary')}">
+    <select class="osl" aria-label="${L3('Slodze', 'Ставка', 'Workload')}"><option value="">${L3('slodze', 'ставка', 'workload')}</option>${AMS.map(x => `<option value="${x}" ${a.slodze === x ? 'selected' : ''}>${VT(x)}</option>`).join('')}</select><button type="button" class="odel" aria-label="${L3('Noņemt', 'Убрать', 'Remove')}">×</button></div>`;
   const readAlgas = () => { algas = [...p.querySelectorAll('#oAlg .oarow')].map(r => ({ amats: r.querySelector('.oam').value.trim(), alga: r.querySelector('.oal').value.trim(), slodze: r.querySelector('.osl').value })).filter(a => a.amats || a.alga); };
   const drawAlg = () => { $('oAlg').innerHTML = (algas.length ? algas : [{}]).map(algRow).join(''); };
   const PC = R.parts, SP = PC ? pkSplit(o.piekluve, PC) : null;
   p.innerHTML = `<div class="card">
-    ${PC ? `<div class="card clay" style="margin:0 0 14px;padding:14px 16px"><b style="font-size:16px">Apvienots objekts · ${PC.length} ${PC.length === 1 ? 'māja' : 'mājas'}</b>
-      <p class="hint" style="margin:4px 0 10px">Viens līgums, grafiki un darbi visām mājām kopā. Piekļuve un kadastrs — katrai mājai atsevišķi.</p>
-      <div class="chips">${PC.map(x => x.anorm ? `<button data-popen="${esc(x.anorm)}">${esc(x.adrese)} ›</button>` : chipL(esc(x.adrese))).join('')}<button class="pk" id="oParts" style="margin:0">Labot mājas</button></div></div>` : ''}
-    <div class="oh" style="margin-top:0">Pamatdati</div>
-    <div class="f"><label for="oA">${PC ? 'Nosaukums (tā objekts redzams visās lietotnēs)' : 'Adrese'}</label><input id="oA" value="${esc(o.adrese)}" autocomplete="off"></div>
-    <div class="f"><label for="oM">Darbu vadītājs</label><select id="oM">${['', ...mgrs].map(m => `<option value="${esc(m)}" ${o.vaditajs === m ? 'selected' : ''}>${m ? esc(m) : '— nav —'}</option>`).join('')}</select></div>
-    <div class="f"><label for="oG">Grupa</label><input id="oG" list="oGl" value="${esc(o.grupa || '')}"><datalist id="oGl">${groups.map(g => `<option value="${esc(g)}">`).join('')}</datalist></div>
-    ${PC ? `<div class="oh">Piekļuve pa mājām <span class="hint" style="font-weight:600">· redz izpildītāji</span></div>
-      <div class="f"><label for="oPk">Kopīgi visām mājām (vārti, pagalms)</label><textarea id="oPk" class="sm" style="min-height:70px">${esc(SP.kop)}</textarea></div>
+    ${PC ? `<div class="card clay" style="margin:0 0 14px;padding:14px 16px"><b style="font-size:16px">${L3('Apvienots objekts', 'Объединённый объект', 'Combined property')} · ${L3(PC.length + ' ' + (PC.length === 1 ? 'māja' : 'mājas'), PLN(PC.length, [], W_HOUSE[1], []), PLN(PC.length, [], [], W_HOUSE[2]))}</b>
+      <p class="hint" style="margin:4px 0 10px">${L3('Viens līgums, grafiki un darbi visām mājām kopā. Piekļuve un kadastrs — katrai mājai atsevišķi.', 'Один договор, графики и работы для всех домов вместе. Доступ и кадастр — для каждого дома отдельно.', 'One contract, schedules and jobs for all houses together. Access and cadastre — separately for each house.')}</p>
+      <div class="chips">${PC.map(x => x.anorm ? `<button data-popen="${esc(x.anorm)}">${esc(x.adrese)} ›</button>` : chipL(esc(x.adrese))).join('')}<button class="pk" id="oParts" style="margin:0">${L3('Labot mājas', 'Изменить дома', 'Edit houses')}</button></div></div>` : ''}
+    <div class="oh" style="margin-top:0">${L3('Pamatdati', 'Основные данные', 'Basic data')}</div>
+    <div class="f"><label for="oA">${PC ? L3('Nosaukums (tā objekts redzams visās lietotnēs)', 'Название (так объект виден во всех приложениях)', 'Name (as shown in all apps)') : L3('Adrese', 'Адрес', 'Address')}</label><input id="oA" value="${esc(o.adrese)}" autocomplete="off"></div>
+    <div class="f"><label for="oM">${L3('Darbu vadītājs', 'Руководитель работ', 'Work supervisor')}</label><select id="oM">${['', ...mgrs].map(m => `<option value="${esc(m)}" ${o.vaditajs === m ? 'selected' : ''}>${m ? esc(m) : L3('— nav —', '— нет —', '— none —')}</option>`).join('')}</select></div>
+    <div class="f"><label for="oG">${L3('Grupa', 'Группа', 'Group')}</label><input id="oG" list="oGl" value="${esc(o.grupa || '')}"><datalist id="oGl">${groups.map(g => `<option value="${esc(g)}">`).join('')}</datalist></div>
+    ${PC ? `<div class="oh">${L3('Piekļuve pa mājām', 'Доступ по домам', 'Access by house')} <span class="hint" style="font-weight:600">${L3('· redz izpildītāji', '· видят исполнители', '· visible to workers')}</span></div>
+      <div class="f"><label for="oPk">${L3('Kopīgi visām mājām (vārti, pagalms)', 'Общий для всех домов (ворота, двор)', 'Common for all houses (gate, yard)')}</label><textarea id="oPk" class="sm" style="min-height:70px">${esc(SP.kop)}</textarea></div>
       ${SP.houses.map((h, i) => `<div class="f"><label for="oPh${i}">${esc(h.lab)}</label><textarea id="oPh${i}" class="sm" data-ph="${i}" style="min-height:70px">${esc(h.t)}</textarea></div>`).join('')}`
-    : `<div class="f"><label for="oP">Piekļuve (vārti, kodi — redz izpildītāji)</label><textarea id="oP" class="sm">${esc(o.piekluve || '')}</textarea></div>`}
-    <div class="oh">Algas šajā objektā</div><p class="hint">Personālā, pieņemot darbā šajā objektā, alga tiks piedāvāta no šejienes.</p>
-    <div id="oAlg"></div><datalist id="oAmL">${AM.map(a => `<option value="${esc(a)}">`).join('')}</datalist><button type="button" class="pill" id="oAlgAdd">+ Amats</button>
-    <div class="oh">Pārvaldnieks</div>
-    <div class="f"><select id="oParv" aria-label="Pārvaldnieks"><option value="">— nav norādīts —</option>${[...new Set(M.parv.concat(d.parv ? [d.parv] : []))].map(m => `<option ${m === d.parv ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
-    <div class="oh">Pakalpojumi šajā objektā</div>
-    <div class="chips" id="oSvc">${Object.keys(d.svcNames).map(k => `<label class="ochk"><input type="checkbox" data-svc="${k}" ${d.svc[k] ? 'checked' : ''}>${esc(d.svcNames[k])}</label>`).join('')}</div>
+    : `<div class="f"><label for="oP">${L3('Piekļuve (vārti, kodi — redz izpildītāji)', 'Доступ (ворота, коды — видят исполнители)', 'Access (gates, codes — visible to workers)')}</label><textarea id="oP" class="sm">${esc(o.piekluve || '')}</textarea></div>`}
+    <div class="oh">${L3('Algas šajā objektā', 'Зарплаты на этом объекте', 'Salaries at this property')}</div><p class="hint">${L3('Personālā, pieņemot darbā šajā objektā, alga tiks piedāvāta no šejienes.', 'В «Персонале» при приёме на работу на этот объект зарплата будет предложена отсюда.', 'In Staff, when hiring for this property, the salary will be suggested from here.')}</p>
+    <div id="oAlg"></div><datalist id="oAmL">${AM.map(a => `<option value="${esc(a)}">`).join('')}</datalist><button type="button" class="pill" id="oAlgAdd">${L3('+ Amats', '+ Должность', '+ Position')}</button>
+    <div class="oh">${L3('Pārvaldnieks', 'Управляющий', 'Property manager')}</div>
+    <div class="f"><select id="oParv" aria-label="${L3('Pārvaldnieks', 'Управляющий', 'Property manager')}"><option value="">${L3('— nav norādīts —', '— не указан —', '— not set —')}</option>${[...new Set(M.parv.concat(d.parv ? [d.parv] : []))].map(m => `<option ${m === d.parv ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
+    <div class="oh">${L3('Pakalpojumi šajā objektā', 'Услуги на этом объекте', 'Services at this property')}</div>
+    <div class="chips" id="oSvc">${Object.keys(d.svcNames).map(k => `<label class="ochk"><input type="checkbox" data-svc="${k}" ${d.svc[k] ? 'checked' : ''}>${esc(SVN(k, d.svcNames[k]))}</label>`).join('')}</div>
     <div id="oSvcF"></div>
-    <p class="hint" style="margin-top:6px">Pakalpojuma dati glabājas tikai šeit. Lietotnē objekts parādās, kad pakalpojums atzīmēts un tā lauki aizpildīti.</p>
+    <p class="hint" style="margin-top:6px">${L3('Pakalpojuma dati glabājas tikai šeit. Lietotnē objekts parādās, kad pakalpojums atzīmēts un tā lauki aizpildīti.', 'Данные услуги хранятся только здесь. Объект появляется в приложении, когда услуга отмечена и её поля заполнены.', 'Service data is stored only here. The property appears in the app once the service is ticked and its fields are filled in.')}</p>
     ${geoCard(o, true)}
-    <div class="oh">Darba laiks</div>
-    ${d.dl.apv ? `<div class="f"><label for="oKods">SMS kods</label><input id="oKods" value="${esc(d.dl.apv.kods)}" disabled data-apv="1"></div>
-      <p class="hint" style="margin:-4px 0 10px">Kods no apvienotā objekta <button type="button" class="pill" data-popen="${esc(d.dl.apv.anorm)}" style="min-height:30px;padding:0 12px">${esc(d.dl.apv.adrese)} ›</button> — mainiet to tur.</p>`
-    : `<div class="f"><label for="oKods">SMS kods</label><input id="oKods" value="${esc(d.dl.kods || '')}" placeholder="piem. 104" autocomplete="off"></div>${PC ? '<p class="hint" style="margin:-4px 0 10px">Šis kods der visām apvienotā objekta mājām.</p>' : ''}`}
-    <div class="f" style="margin-bottom:6px"><label>Objektā vajag</label></div>
-    <div class="chips"><label class="ochk"><input type="checkbox" id="oUzk" ${d.dl.vajag_uzk ? 'checked' : ''}>Uzkopējs</label><label class="ochk"><input type="checkbox" id="oSet" ${d.dl.vajag_set ? 'checked' : ''}>Sētnieks</label></div>
-    <div class="chips" style="margin-top:8px">${d.dl.darbinieki.map(w => chipL(esc(w.vards || w.phone) + ' · ' + (w.amats === 'set' ? 'sētnieks' : 'uzkopējs') + (w.aktivs ? '' : ' · neaktīvs'))).join('') || chipL('nav piesaistītu darbinieku')}</div>
-    <div class="oh">Darbinieki (Personāls)</div>
-    <div class="chips">${d.personals.map(h => chipL(esc(h.vards) + (h.amats ? ' · ' + esc(h.amats) : '') + ' · ' + esc(h.statuss) + (h.sakums ? ' · no ' + esc(h.sakums) : ''))).join('') || chipL('nav pieņemšanas ierakstu')}</div>
-    <div class="oh">Klients un grafiki</div>
-    <div class="chips">${chipL(d.klients ? 'Klients: ' + esc(d.klients) : 'Klients nav piesaistīts')}${d.grafiki.map(g => chipL(esc(g.name) + (g.aktivs ? '' : ' · izslēgts'))).join('')}</div>
-    <div class="f" style="margin-top:14px"><label for="oNote">Piezīmes par objektu</label><textarea id="oNote" class="sm">${esc(d.piezimes || '')}</textarea></div>
-    <div class="acts"><button class="btn-red" id="oDel">Izņemt</button><button class="btn-dk" id="oSave">Saglabāt</button></div></div>`;
+    <div class="oh">${L3('Darba laiks', 'Рабочее время', 'Working time')}</div>
+    ${d.dl.apv ? `<div class="f"><label for="oKods">${L3('SMS kods', 'SMS-код', 'SMS code')}</label><input id="oKods" value="${esc(d.dl.apv.kods)}" disabled data-apv="1"></div>
+      <p class="hint" style="margin:-4px 0 10px">${L3('Kods no apvienotā objekta', 'Код из объединённого объекта', 'Code from the combined property')} <button type="button" class="pill" data-popen="${esc(d.dl.apv.anorm)}" style="min-height:30px;padding:0 12px">${esc(d.dl.apv.adrese)} ›</button> ${L3('— mainiet to tur.', '— меняйте его там.', '— change it there.')}</p>`
+    : `<div class="f"><label for="oKods">${L3('SMS kods', 'SMS-код', 'SMS code')}</label><input id="oKods" value="${esc(d.dl.kods || '')}" placeholder="${EG()}104" autocomplete="off"></div>${PC ? '<p class="hint" style="margin:-4px 0 10px">' + L3('Šis kods der visām apvienotā objekta mājām.', 'Этот код действует для всех домов объединённого объекта.', 'This code works for all houses of the combined property.') + '</p>' : ''}`}
+    <div class="f" style="margin-bottom:6px"><label>${L3('Objektā vajag', 'На объекте нужен', 'Needed at property')}</label></div>
+    <div class="chips"><label class="ochk"><input type="checkbox" id="oUzk" ${d.dl.vajag_uzk ? 'checked' : ''}>${L3('Uzkopējs', 'Уборщик', 'Cleaner')}</label><label class="ochk"><input type="checkbox" id="oSet" ${d.dl.vajag_set ? 'checked' : ''}>${L3('Sētnieks', 'Дворник', 'Caretaker')}</label></div>
+    <div class="chips" style="margin-top:8px">${d.dl.darbinieki.map(w => chipL(esc(w.vards || w.phone) + ' · ' + (w.amats === 'set' ? L3('sētnieks', 'дворник', 'caretaker') : L3('uzkopējs', 'уборщик', 'cleaner')) + (w.aktivs ? '' : L3(' · neaktīvs', ' · неактивен', ' · inactive')))).join('') || chipL(L3('nav piesaistītu darbinieku', 'нет привязанных работников', 'no linked workers'))}</div>
+    <div class="oh">${L3('Darbinieki (Personāls)', 'Работники (Персонал)', 'Workers (Staff)')}</div>
+    <div class="chips">${d.personals.map(h => chipL(esc(h.vards) + (h.amats ? ' · ' + esc(h.amats) : '') + ' · ' + esc(h.statuss) + (h.sakums ? L3(' · no ', ' · с ', ' · from ') + esc(h.sakums) : ''))).join('') || chipL(L3('nav pieņemšanas ierakstu', 'нет записей о приёме', 'no hiring records'))}</div>
+    <div class="oh">${L3('Klients un grafiki', 'Клиент и графики', 'Client and schedules')}</div>
+    <div class="chips">${chipL(d.klients ? L3('Klients: ', 'Клиент: ', 'Client: ') + esc(d.klients) : L3('Klients nav piesaistīts', 'Клиент не привязан', 'No client linked'))}${d.grafiki.map(g => chipL(esc(g.name) + (g.aktivs ? '' : L3(' · izslēgts', ' · выключен', ' · off')))).join('')}</div>
+    <div class="f" style="margin-top:14px"><label for="oNote">${L3('Piezīmes par objektu', 'Заметки об объекте', 'Property notes')}</label><textarea id="oNote" class="sm">${esc(d.piezimes || '')}</textarea></div>
+    <div class="acts"><button class="btn-red" id="oDel">${L3('Izņemt', 'Убрать', 'Remove')}</button><button class="btn-dk" id="oSave">${L3('Saglabāt', 'Сохранить', 'Save')}</button></div></div>`;
   drawAlg();
   if (PC) $('oParts').onclick = () => partsEdit(R);
   { p.querySelectorAll('[data-popen]').forEach(b => b.onclick = () => { S.otab = 'info'; openObj(b.dataset.popen); }); }
@@ -456,25 +491,25 @@ async function paneInfo() {
   $('oSave').onclick = async () => {
     const pk = PC ? pkJoin($('oPk').value, SP.houses.map((h, i) => ({ lab: h.lab, t: $('oPh' + i).value }))) : $('oP').value.trim();
     const n = { adrese: $('oA').value.trim(), vaditajs: $('oM').value, grupa: $('oG').value.trim(), piekluve: pk };
-    if (!n.adrese) return toast('Ierakstiet adresi', 'err');
+    if (!n.adrese) return toast(L3('Ierakstiet adresi', 'Введите адрес', 'Enter the address'), 'err');
     readAlgas();
     const svc = Object.fromEntries([...p.querySelectorAll('[data-svc]')].map(x => [x.dataset.svc, x.checked])), off = Object.keys(svc).filter(k => d.svc[k] && !svc[k]);
-    if (off.length && !confirm('Noņemt: ' + off.map(k => d.svcNames[k]).join(', ') + '? Objekts pazudīs no šīm lietotnēm, un grafiks tiks apturēts (vēsture paliek).')) return;
-    const b = $('oSave'); busy(b, 'Saglabā…');
+    if (off.length && !confirm(L3('Noņemt: ', 'Убрать: ', 'Remove: ') + off.map(k => SVN(k, d.svcNames[k])).join(', ') + L3('? Objekts pazudīs no šīm lietotnēm, un grafiks tiks apturēts (vēsture paliek).', '? Объект исчезнет из этих приложений, график будет остановлен (история останется).', '? The property will disappear from these apps and the schedule will stop (history stays).'))) return;
+    const b = $('oSave'); busy(b, SAV());
     try {
       const info = () => call('objInfoSave', { adrese: n.adrese, algas, piezimes: $('oNote').value, svc, svcData: svcRead(p), parv: $('oParv').value, dl: { kods: $('oKods').value.trim(), vajag_uzk: $('oUzk').checked, vajag_set: $('oSet').checked } });
       if (akeyN(n.adrese) !== o.anorm) {   // pārdēvēšana: vispirms adrese (visas saites pāriet uz jauno), tad kartīte ar jauno adresi
-        if (!confirm('Mainīt adresi «' + o.adrese + '» → «' + n.adrese + '»? Darbi, grafiki, kadastrs un dokumenti pāries uz jauno adresi.')) { unbusy(b); return; }
+        if (!confirm(L3('Mainīt adresi «', 'Изменить адрес «', 'Change address «') + o.adrese + '» → «' + n.adrese + L3('»? Darbi, grafiki, kadastrs un dokumenti pāries uz jauno adresi.', '»? Работы, графики, кадастр и документы перейдут на новый адрес.', '»? Jobs, schedules, cadastre and documents will move to the new address.'))) { unbusy(b); return; }
         await call('objSave', { old: o.anorm, obj: n }); await info();
       } else { await info(); await call('objSave', { old: o.anorm, obj: n }); }   // kartīte vispirms (pārbauda Darba laika kodu)
-      S.M = null; await afterSave(n.adrese, 'Saglabāts — atjaunojas visās lietotnēs');
+      S.M = null; await afterSave(n.adrese, L3('Saglabāts — atjaunojas visās lietotnēs', 'Сохранено — обновляется во всех приложениях', 'Saved — updating in all apps'));
     } catch (e) { unbusy(b); toast(e.message, 'err'); }
   };
   let armed = 0;
   $('oDel').onclick = async () => {
-    if (!armed) { armed = 1; $('oDel').textContent = 'Spiediet vēlreiz'; setTimeout(() => { armed = 0; if ($('oDel')) $('oDel').textContent = 'Izņemt'; }, 3000); return; }
-    if (!confirm('Izņemt «' + o.adrese + '» no objektu saraksta? Tas pazudīs no visām lietotnēm; vēsture paliek.')) return;
-    try { await call('objDel', { anorm: o.anorm }); S.M = null; S.obj = null; await load(); toast('Objekts izņemts no saraksta'); } catch (e) { toast(e.message, 'err'); }
+    if (!armed) { armed = 1; $('oDel').textContent = L3('Spiediet vēlreiz', 'Нажмите ещё раз', 'Press again'); setTimeout(() => { armed = 0; if ($('oDel')) $('oDel').textContent = L3('Izņemt', 'Убрать', 'Remove'); }, 3000); return; }
+    if (!confirm(L3('Izņemt «', 'Убрать «', 'Remove «') + o.adrese + L3('» no objektu saraksta? Tas pazudīs no visām lietotnēm; vēsture paliek.', '» из списка объектов? Он исчезнет из всех приложений; история останется.', '» from the property list? It will disappear from all apps; history stays.'))) return;
+    try { await call('objDel', { anorm: o.anorm }); S.M = null; S.obj = null; await load(); toast(L3('Objekts izņemts no saraksta', 'Объект убран из списка', 'Property removed from the list')); } catch (e) { toast(e.message, 'err'); }
   };
 }
 async function afterSave(adrese, msg) {
@@ -489,88 +524,89 @@ function joinName(A) {
 }
 async function joinObjs(L) {
   const PT = S.D.parts || {}, C = L.filter(o => PT[o.anorm]);
-  if (C.length) return toast('Apvienotu objektu (' + C.map(o => o.adrese).join(', ') + ') nevar ielikt citā — atzīmējiet tikai mājas', 'err');
+  if (C.length) return toast(L3('Apvienotu objektu (', 'Объединённый объект (', 'A combined property (') + C.map(o => o.adrese).join(', ') + L3(') nevar ielikt citā — atzīmējiet tikai mājas', ') нельзя включить в другой — отметьте только дома', ') cannot go inside another — select houses only'), 'err');
   let M; try { M = await meta(); } catch (e) { return toast(e.message, 'err'); }
   const A = L.map(o => o.adrese), mg = [...new Set(L.map(o => o.vaditajs).filter(Boolean))], gr = [...new Set(L.map(o => o.grupa).filter(Boolean))];
-  sheet(`<div class="hd"><h3>Apvienot ${L.length} objektus</h3>${X}</div>
-    <p class="hint">Tiks izveidots jauns apvienotais objekts ar šīm mājām. Mājas paliek kā bija (kadastrs katrai atsevišķi).</p>
+  sheet(`<div class="hd"><h3>${L3('Apvienot ' + L.length + ' objektus', 'Объединить ' + PLN(L.length, [], W_OBJ[1], []), 'Combine ' + L.length + ' properties')}</h3>${X()}</div>
+    <p class="hint">${L3('Tiks izveidots jauns apvienotais objekts ar šīm mājām. Mājas paliek kā bija (kadastrs katrai atsevišķi).', 'Будет создан новый объединённый объект с этими домами. Дома останутся как были (кадастр у каждого отдельно).', 'A new combined property will be created with these houses. The houses stay as they are (cadastre separately for each).')}</p>
     <div class="chips" style="margin-bottom:10px">${A.map(a => chipL(esc(a))).join('')}</div>
-    <div class="f"><label for="jA">Apvienotā objekta adrese</label><input id="jA" value="${esc(joinName(A))}" autocomplete="off"></div>
-    <div class="f"><label for="jM">Darbu vadītājs</label><select id="jM">${['', ...M.mgrs].map(m => `<option value="${esc(m)}" ${mg.length === 1 && mg[0] === m ? 'selected' : ''}>${m ? esc(m) : '— nav —'}</option>`).join('')}</select></div>
-    <div class="f"><label for="jG">Grupa</label><input id="jG" value="${esc(gr.length === 1 ? gr[0] : 'SH objekti')}"></div>
-    <div class="acts"><button class="btn-lt" data-x>Atcelt</button><button class="btn-dk" id="jSave">Apvienot</button></div>`).parentNode.dataset.keep = '1';
+    <div class="f"><label for="jA">${L3('Apvienotā objekta adrese', 'Адрес объединённого объекта', 'Combined property address')}</label><input id="jA" value="${esc(joinName(A))}" autocomplete="off"></div>
+    <div class="f"><label for="jM">${L3('Darbu vadītājs', 'Руководитель работ', 'Work supervisor')}</label><select id="jM">${['', ...M.mgrs].map(m => `<option value="${esc(m)}" ${mg.length === 1 && mg[0] === m ? 'selected' : ''}>${m ? esc(m) : L3('— nav —', '— нет —', '— none —')}</option>`).join('')}</select></div>
+    <div class="f"><label for="jG">${L3('Grupa', 'Группа', 'Group')}</label><input id="jG" value="${esc(gr.length === 1 ? gr[0] : 'SH objekti')}"></div>
+    <div class="acts"><button class="btn-lt" data-x>${L3('Atcelt', 'Отмена', 'Cancel')}</button><button class="btn-dk" id="jSave">${L3('Apvienot', 'Объединить', 'Combine')}</button></div>`).parentNode.dataset.keep = '1';
   $('jSave').onclick = async () => {
-    const adrese = $('jA').value.trim(), b = $('jSave'); if (!adrese) return toast('Ierakstiet adresi', 'err');
-    if (S.D.objects.some(o => o.adrese.toLowerCase() === adrese.toLowerCase())) return toast('Objekts «' + adrese + '» jau ir — izvēlieties citu nosaukumu vai labojiet tā sastāvdaļas', 'err');
-    busy(b, 'Apvieno…');
+    const adrese = $('jA').value.trim(), b = $('jSave'); if (!adrese) return toast(L3('Ierakstiet adresi', 'Введите адрес', 'Enter the address'), 'err');
+    if (S.D.objects.some(o => o.adrese.toLowerCase() === adrese.toLowerCase())) return toast(L3('Objekts «', 'Объект «', 'Property «') + adrese + L3('» jau ir — izvēlieties citu nosaukumu vai labojiet tā sastāvdaļas', '» уже есть — выберите другое название или измените его состав', '» already exists — choose another name or edit its parts'), 'err');
+    busy(b, L3('Apvieno…', 'Объединение…', 'Combining…'));
     try {
       await call('objSave', { old: '', obj: { adrese, vaditajs: $('jM').value, grupa: $('jG').value.trim() || 'SH objekti', piekluve: '' } }); S.M = null; await load();
-      const f = S.D.objects.find(o => o.adrese.toLowerCase() === adrese.toLowerCase()); if (!f) throw new Error('Objekts izveidots, bet nav atrasts — atjaunojiet lapu');
+      const f = S.D.objects.find(o => o.adrese.toLowerCase() === adrese.toLowerCase()); if (!f) throw new Error(L3('Objekts izveidots, bet nav atrasts — atjaunojiet lapu', 'Объект создан, но не найден — обновите страницу', 'Property created but not found — reload the page'));
       await call('partsSave', { anorm: f.anorm, parts: A });
-      closeSheet(); S.sel.clear(); S.selOn = false; await load(); await openObj(f.anorm); toast('Apvienots objekts izveidots · ' + A.length + ' mājas');
+      closeSheet(); S.sel.clear(); S.selOn = false; await load(); await openObj(f.anorm); toast(L3('Apvienots objekts izveidots · ' + A.length + ' mājas', 'Объединённый объект создан · ' + PLN(A.length, [], W_HOUSE[1], []), 'Combined property created · ' + A.length + ' houses'));
     } catch (e) { unbusy(b); toast(e.message, 'err'); }
   };
 }
 async function newObj() {
   let M; try { M = await meta(); } catch (e) { return toast(e.message, 'err'); }
   const groups = [...new Set(M.objects.map(x => x.grupa).filter(Boolean))];
-  sheet(`<div class="hd"><h3>Jauns objekts</h3>${X}</div>
-    <div class="f"><label for="nA">Adrese</label><input id="nA" placeholder="Iela māja" autocomplete="off"></div>
-    <div class="f"><label for="nM">Darbu vadītājs</label><select id="nM">${['', ...M.mgrs].map(m => `<option value="${esc(m)}">${m ? esc(m) : '— nav —'}</option>`).join('')}</select></div>
-    <div class="f"><label for="nG">Grupa</label><input id="nG" list="nGl" value="SH objekti"><datalist id="nGl">${groups.map(g => `<option value="${esc(g)}">`).join('')}</datalist></div>
-    <div class="f"><label for="nP">Piekļuve</label><textarea id="nP" class="sm" placeholder="Vārti, kodi…"></textarea></div>
-    <p class="hint">Algas, pakalpojumus, Darba laiku un pārējo iestatīsiet cilnē «Objekts» pēc saglabāšanas.</p>
-    <div class="acts"><button class="btn-lt" data-x>Atcelt</button><button class="btn-dk" id="nSave">Saglabāt</button></div>`).parentNode.dataset.keep = '1';
+  sheet(`<div class="hd"><h3>${L3('Jauns objekts', 'Новый объект', 'New property')}</h3>${X()}</div>
+    <div class="f"><label for="nA">${L3('Adrese', 'Адрес', 'Address')}</label><input id="nA" placeholder="${L3('Iela māja', 'Улица дом', 'Street number')}" autocomplete="off"></div>
+    <div class="f"><label for="nM">${L3('Darbu vadītājs', 'Руководитель работ', 'Work supervisor')}</label><select id="nM">${['', ...M.mgrs].map(m => `<option value="${esc(m)}">${m ? esc(m) : L3('— nav —', '— нет —', '— none —')}</option>`).join('')}</select></div>
+    <div class="f"><label for="nG">${L3('Grupa', 'Группа', 'Group')}</label><input id="nG" list="nGl" value="SH objekti"><datalist id="nGl">${groups.map(g => `<option value="${esc(g)}">`).join('')}</datalist></div>
+    <div class="f"><label for="nP">${L3('Piekļuve', 'Доступ', 'Access')}</label><textarea id="nP" class="sm" placeholder="${L3('Vārti, kodi…', 'Ворота, коды…', 'Gates, codes…')}"></textarea></div>
+    <p class="hint">${L3('Algas, pakalpojumus, Darba laiku un pārējo iestatīsiet cilnē «Objekts» pēc saglabāšanas.', 'Зарплаты, услуги, рабочее время и остальное настроите во вкладке «Объект» после сохранения.', 'Salaries, services, working time and the rest are set in the «Property» tab after saving.')}</p>
+    <div class="acts"><button class="btn-lt" data-x>${L3('Atcelt', 'Отмена', 'Cancel')}</button><button class="btn-dk" id="nSave">${L3('Saglabāt', 'Сохранить', 'Save')}</button></div>`).parentNode.dataset.keep = '1';
   setTimeout(() => $('nA').focus(), 50);
   $('nSave').onclick = async () => {
     const n = { adrese: $('nA').value.trim(), vaditajs: $('nM').value, grupa: $('nG').value.trim(), piekluve: $('nP').value.trim() };
-    if (!n.adrese) return toast('Ierakstiet adresi', 'err');
-    const b = $('nSave'); busy(b, 'Saglabā…');
-    try { await call('objSave', { old: '', obj: n }); closeSheet(); S.M = null; await afterSave(n.adrese, 'Objekts pievienots'); } catch (e) { unbusy(b); toast(e.message, 'err'); }
+    if (!n.adrese) return toast(L3('Ierakstiet adresi', 'Введите адрес', 'Enter the address'), 'err');
+    const b = $('nSave'); busy(b, SAV());
+    try { await call('objSave', { old: '', obj: n }); closeSheet(); S.M = null; await afterSave(n.adrese, L3('Objekts pievienots', 'Объект добавлен', 'Property added')); } catch (e) { unbusy(b); toast(e.message, 'err'); }
   };
 }
 async function bulk(kind, L) {
   let M; try { M = await meta(); } catch (e) { return toast(e.message, 'err'); }
-  const list = `<div class="chips" style="max-height:200px;overflow:auto;margin-top:8px">${L.slice(0, 200).map(o => chipL(esc(o.adrese))).join('')}${L.length > 200 ? chipL('… un vēl ' + (L.length - 200)) : ''}</div>`;
+  const list = `<div class="chips" style="max-height:200px;overflow:auto;margin-top:8px">${L.slice(0, 200).map(o => chipL(esc(o.adrese))).join('')}${L.length > 200 ? chipL(L3('… un vēl ', '… и ещё ', '… and more ') + (L.length - 200)) : ''}</div>`;
   const N = M.names, keys = Object.keys(N);
-  const body = kind === 'mgr' ? `<div class="f"><label for="bV">Jaunais darbu vadītājs</label><select id="bV">${['', ...M.mgrs].map(m => `<option value="${esc(m)}">${m ? esc(m) : '— noņemt vadītāju —'}</option>`).join('')}</select></div>`
-    : kind === 'parv' ? `<div class="f"><label for="bV">Pārvaldnieks</label><select id="bV"><option value="">— noņemt pārvaldnieku —</option>${M.parv.map(m => `<option>${esc(m)}</option>`).join('')}</select></div>`
-    : `<p class="hint">Izslēdzot objekts pazūd no lietotnes, un tā grafiks tiek apturēts (vēsture paliek).</p><div class="f"><span class="lb">Pakalpojums</span><div class="chips">${keys.map((k, i) => `<label class="ochk"><input type="radio" name="bK" value="${k}" ${i ? '' : 'checked'}>${esc(N[k])}</label>`).join('')}</div></div>
-       <div class="f"><span class="lb">Darbība</span><div class="chips"><label class="ochk"><input type="radio" name="bO" value="1" checked>Ieslēgt</label><label class="ochk"><input type="radio" name="bO" value="0">Izslēgt</label></div></div>`;
-  sheet(`<div class="hd"><h3>${{ mgr: 'Vadītājs', parv: 'Pārvaldnieks', svc: 'Pakalpojumi' }[kind]} · ${L.length} objekti</h3>${X}</div>${body}${list}
-    <div class="acts"><button class="btn-lt" data-x>Atcelt</button><button class="btn-dk" id="bGo">Saglabāt</button></div>`).parentNode.dataset.keep = '1';
+  const body = kind === 'mgr' ? `<div class="f"><label for="bV">${L3('Jaunais darbu vadītājs', 'Новый руководитель работ', 'New work supervisor')}</label><select id="bV">${['', ...M.mgrs].map(m => `<option value="${esc(m)}">${m ? esc(m) : L3('— noņemt vadītāju —', '— убрать руководителя —', '— remove supervisor —')}</option>`).join('')}</select></div>`
+    : kind === 'parv' ? `<div class="f"><label for="bV">${L3('Pārvaldnieks', 'Управляющий', 'Property manager')}</label><select id="bV"><option value="">${L3('— noņemt pārvaldnieku —', '— убрать управляющего —', '— remove property manager —')}</option>${M.parv.map(m => `<option>${esc(m)}</option>`).join('')}</select></div>`
+    : `<p class="hint">${L3('Izslēdzot objekts pazūd no lietotnes, un tā grafiks tiek apturēts (vēsture paliek).', 'При выключении объект исчезает из приложения, его график останавливается (история остаётся).', 'When switched off, the property disappears from the app and its schedule stops (history stays).')}</p><div class="f"><span class="lb">${L3('Pakalpojums', 'Услуга', 'Service')}</span><div class="chips">${keys.map((k, i) => `<label class="ochk"><input type="radio" name="bK" value="${k}" ${i ? '' : 'checked'}>${esc(SVN(k, N[k]))}</label>`).join('')}</div></div>
+       <div class="f"><span class="lb">${L3('Darbība', 'Действие', 'Action')}</span><div class="chips"><label class="ochk"><input type="radio" name="bO" value="1" checked>${L3('Ieslēgt', 'Включить', 'Switch on')}</label><label class="ochk"><input type="radio" name="bO" value="0">${L3('Izslēgt', 'Выключить', 'Switch off')}</label></div></div>`;
+  sheet(`<div class="hd"><h3>${{ mgr: L3('Vadītājs', 'Руководитель', 'Supervisor'), parv: L3('Pārvaldnieks', 'Управляющий', 'Property manager'), svc: L3('Pakalpojumi', 'Услуги', 'Services') }[kind]} · ${L3(L.length + ' objekti', PLN(L.length, [], W_OBJ[1], []), PLN(L.length, [], [], W_OBJ[2]))}</h3>${X()}</div>${body}${list}
+    <div class="acts"><button class="btn-lt" data-x>${L3('Atcelt', 'Отмена', 'Cancel')}</button><button class="btn-dk" id="bGo">${L3('Saglabāt', 'Сохранить', 'Save')}</button></div>`).parentNode.dataset.keep = '1';
   $('bGo').onclick = async () => {
     const adr = L.map(o => o.adrese), b = $('bGo');
     try {
+      const FOR = L3(' ' + L.length + ' objektiem', ' для ' + PLN(L.length, [], W_OBJG[1], []), ' for ' + PLN(L.length, [], [], W_OBJ[2])), NO = (n) => L3(n + ' objekti', PLN(n, [], W_OBJ[1], []), PLN(n, [], [], W_OBJ[2]));
       if (kind === 'svc') { const key = (document.querySelector('input[name=bK]:checked') || {}).value, on = (document.querySelector('input[name=bO]:checked') || {}).value === '1';
-        if (!on && !confirm('Izslēgt «' + N[key] + '» ' + L.length + ' objektiem? Grafiki tiks apturēti.')) return;
-        busy(b, 'Saglabā…'); const r = await call('objSvcBulk', { key, list: adr.map(a => ({ adrese: a, on })) }); toast((on ? 'Ieslēgts' : 'Izslēgts') + ': ' + N[key] + ' · ' + r.n + ' objekti'); }
-      else { const v = $('bV').value; if (!confirm((v ? 'Iestatīt «' + v + '»' : 'Noņemt') + ' ' + L.length + ' objektiem?')) return; busy(b, 'Saglabā…');
-        if (kind === 'mgr') await call('objMgrBulk', { list: adr, vaditajs: v }); else await call('objParvBulk', { parv: v, list: adr }); toast('Saglabāts · ' + L.length + ' objekti'); }
+        if (!on && !confirm(L3('Izslēgt «', 'Выключить «', 'Switch off «') + SVN(key, N[key]) + '»' + FOR + L3('? Grafiki tiks apturēti.', '? Графики будут остановлены.', '? Schedules will be stopped.'))) return;
+        busy(b, SAV()); const r = await call('objSvcBulk', { key, list: adr.map(a => ({ adrese: a, on })) }); toast((on ? L3('Ieslēgts', 'Включено', 'Switched on') : L3('Izslēgts', 'Выключено', 'Switched off')) + ': ' + SVN(key, N[key]) + ' · ' + NO(r.n)); }
+      else { const v = $('bV').value; if (!confirm((v ? L3('Iestatīt «', 'Установить «', 'Set «') + v + '»' : L3('Noņemt', 'Убрать', 'Remove')) + FOR + '?')) return; busy(b, SAV());
+        if (kind === 'mgr') await call('objMgrBulk', { list: adr, vaditajs: v }); else await call('objParvBulk', { parv: v, list: adr }); toast(L3('Saglabāts', 'Сохранено', 'Saved') + ' · ' + NO(L.length)); }
       closeSheet(); S.M = null; S.sel.clear(); S.selOn = false; await load();
     } catch (e) { unbusy(b); toast(e.message, 'err'); }
   };
 }
 
-const KL = { kadastra_nr: 'Kadastra numurs', adrese: 'Adrese', nosaukums: 'Nosaukums', kadastrala_vertiba_eur: 'Kadastrālā vērtība, €', vertibas_datums: 'Vērtības datums' };
-const ZL = { apzimejums: 'Zemes vienības apzīmējums', platiba_m2: 'Zemes platība, m²', lietosanas_merkis: 'Lietošanas mērķis' };
-const BL = { apzimejums: 'Apzīmējums', lietosanas_veids: 'Lietošanas veids', virszemes_stavi: 'Virszemes stāvi', pazemes_stavi: 'Pazemes stāvi', kopplatiba_m2: 'Kopplatība, m²', apbuves_laukums_m2: 'Apbūves laukums, m²',
-  buvtilpums_m3: 'Būvtilpums, m³', dzivokli: 'Dzīvokļi', telpu_grupas: 'Telpu grupas', ekspluatacijas_gads: 'Ekspluatācijā', arsienu_materials: 'Ārsienas', jumta_segums: 'Jumta segums', nolietojums_proc: 'Nolietojums, %' };
+const KL = () => ({ kadastra_nr: L3('Kadastra numurs', 'Кадастровый номер', 'Cadastre number'), adrese: L3('Adrese', 'Адрес', 'Address'), nosaukums: L3('Nosaukums', 'Название', 'Name'), kadastrala_vertiba_eur: L3('Kadastrālā vērtība, €', 'Кадастровая стоимость, €', 'Cadastral value, €'), vertibas_datums: L3('Vērtības datums', 'Дата оценки', 'Value date') });
+const ZL = () => ({ apzimejums: L3('Zemes vienības apzīmējums', 'Обозначение земельного участка', 'Land unit designation'), platiba_m2: L3('Zemes platība, m²', 'Площадь земли, m²', 'Land area, m²'), lietosanas_merkis: L3('Lietošanas mērķis', 'Цель использования', 'Purpose of use') });
+const BL = () => ({ apzimejums: L3('Apzīmējums', 'Обозначение', 'Designation'), lietosanas_veids: L3('Lietošanas veids', 'Вид использования', 'Type of use'), virszemes_stavi: L3('Virszemes stāvi', 'Надземные этажи', 'Floors above ground'), pazemes_stavi: L3('Pazemes stāvi', 'Подземные этажи', 'Floors below ground'), kopplatiba_m2: L3('Kopplatība, m²', 'Общая площадь, m²', 'Total area, m²'), apbuves_laukums_m2: L3('Apbūves laukums, m²', 'Площадь застройки, m²', 'Built-up area, m²'),
+  buvtilpums_m3: L3('Būvtilpums, m³', 'Строительный объём, m³', 'Building volume, m³'), dzivokli: L3('Dzīvokļi', 'Квартиры', 'Apartments'), telpu_grupas: L3('Telpu grupas', 'Группы помещений', 'Premises groups'), ekspluatacijas_gads: L3('Ekspluatācijā', 'В эксплуатации с', 'In use since'), arsienu_materials: L3('Ārsienas', 'Наружные стены', 'Exterior walls'), jumta_segums: L3('Jumta segums', 'Кровля', 'Roofing'), nolietojums_proc: L3('Nolietojums, %', 'Износ, %', 'Wear, %') });
 const val = (v, k) => v == null || v === '' ? null : typeof v === 'number' ? (/gads/.test(k) ? String(v) : nf(v)) : String(v);
 // gari teksti un gari kodi (apzīmējums) — dubults platums, lai nelūzt pa vidu
 const wide = (v) => { v = String(v); return v.length > 22 || (!/\s/.test(v) && v.length > 12); };
 const kvs = (obj, L) => Object.keys(L).map(k => { const v = val(obj && obj[k], k); return v == null ? '' : `<div${wide(v) ? ' class="w2"' : ''}><span>${L[k]}</span><b>${esc(v)}</b></div>`; }).join('');
 function kadHtml(d) {
   d = d || {};
-  const top = kvs(d, KL) + kvs(d.zeme || {}, ZL);
-  const B = (Array.isArray(d.buves) ? d.buves : []).map((b, i) => `<div class="bld"><h3>${esc(b.nosaukums || 'Būve ' + (i + 1))}</h3><div class="kv">${kvs(b, BL) || '<div><span>Dati</span><b>—</b></div>'}</div></div>`).join('');
+  const top = kvs(d, KL()) + kvs(d.zeme || {}, ZL());
+  const B = (Array.isArray(d.buves) ? d.buves : []).map((b, i) => `<div class="bld"><h3>${esc(b.nosaukums || L3('Būve ', 'Строение ', 'Building ') + (i + 1))}</h3><div class="kv">${kvs(b, BL()) || '<div><span>' + L3('Dati', 'Данные', 'Data') + '</span><b>—</b></div>'}</div></div>`).join('');
   const T0 = Array.isArray(d.telpas) ? d.telpas : parseTelpas(d.citi && d.citi['Koplietošanas telpas']);
   const G0 = Array.isArray(d.grupas) ? d.grupas : []; G0.forEach((g, i) => { g._i = i; });
   const T = T0.filter(t => !isPark(t.nosaukums)), G = G0.filter(g => !gPark(g));
   const TP = T0.filter(t => isPark(t.nosaukums)), GP = G0.filter(gPark);
   const skip = (k) => k === 'Koplietošanas telpas' || (k === 'Citas telpu grupas' && G.length);
   const C = d.citi && typeof d.citi === 'object' ? Object.keys(d.citi).filter(k => d.citi[k] != null && d.citi[k] !== '' && !skip(k)).slice(0, 40).map(k => { const v = typeof d.citi[k] === 'object' ? JSON.stringify(d.citi[k]) : String(d.citi[k]); return `<div${wide(v) ? ' class="w2"' : ''}><span>${esc(k)}</span><b>${esc(v)}</b></div>`; }).join('') : '';
-  return `<div class="kv">${top || '<div><span>Dati</span><b>—</b></div>'}</div>${B}${C ? `<div class="bld"><h3>Citi dati</h3><div class="kv">${C}</div></div>` : ''}${parkHtml(GP, TP)}${telpasTbl(T)}${grupasTbl(G)}`;
+  return `<div class="kv">${top || '<div><span>' + L3('Dati', 'Данные', 'Data') + '</span><b>—</b></div>'}</div>${B}${C ? `<div class="bld"><h3>${L3('Citi dati', 'Другие данные', 'Other data')}</h3><div class="kv">${C}</div></div>` : ''}${parkHtml(GP, TP)}${telpasTbl(T)}${grupasTbl(G)}`;
 }
 /* Autostāvvietas: telpu grupas / telpas, kas kadastrā ir stāvvietas, garāžas, brauktuves (lietošanas veids 1242, 1241…) */
 const isPark = (x) => /auto\s*st[āa]v|st[āa]vviet|garā[žz]|garaz|auto\s*novietn|transportlīdzekļ|brauktuv|\b124[12]\b/i.test(String(x || ''));   // «ratiņu novietne» NAV stāvvieta
@@ -578,14 +614,14 @@ function parkHtml(G, T) {
   if (!G.length && !T.length) return '';
   const r1 = (x) => Math.round(x * 10) / 10, sum = (L) => L.reduce((a, t) => a + (+t.m2 || 0), 0);
   const under = T.filter(t => t.zona === 'Pagrabs'), over = T.filter(t => t.zona !== 'Pagrabs'), gm = sum(G);
-  const tiles = [G.length ? ['Telpu grupas', G.length + ' · ' + nf(r1(gm)) + ' m²'] : null, under.length ? ['Pazemē, m²', nf(r1(sum(under)))] : null,
-    over.length ? ['Virszemē, m²', nf(r1(sum(over)))] : null, ['Kopā, m²', nf(r1(gm + sum(T)))]].filter(Boolean);
-  return `<div class="bld card clay" style="padding:14px;margin-top:12px"><h3>Autostāvvietas</h3>
+  const tiles = [G.length ? [L3('Telpu grupas', 'Группы помещений', 'Premises groups'), G.length + ' · ' + nf(r1(gm)) + ' m²'] : null, under.length ? [L3('Pazemē, m²', 'Под землёй, m²', 'Underground, m²'), nf(r1(sum(under)))] : null,
+    over.length ? [L3('Virszemē, m²', 'Над землёй, m²', 'Above ground, m²'), nf(r1(sum(over)))] : null, [L3('Kopā, m²', 'Всего, m²', 'Total, m²'), nf(r1(gm + sum(T)))]].filter(Boolean);
+  return `<div class="bld card clay" style="padding:14px;margin-top:12px"><h3>${L3('Autostāvvietas', 'Автостоянки', 'Parking')}</h3>
     <div class="kv">${tiles.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
-    ${G.length ? `<div class="tw" style="margin-top:10px"><table class="tb"><thead><tr><th>Telpu grupa</th><th class="r">m²</th></tr></thead><tbody>${
-      G.map(g => `<tr><td><b style="display:block">${esc(g.nosaukums || 'Telpu grupa')}</b><small style="color:var(--ink3);font-weight:700">${esc([g.apz, g.lv].filter(Boolean).join(' · '))}</small>${parkBtn(g, true)}</td><td class="r">${g.m2 ? nf(g.m2) : '—'}</td></tr>`).join('')}</tbody></table></div>` : ''}
-    ${T.length ? `<div class="tw" style="margin-top:10px"><table class="tb"><thead><tr><th>Koplietošanas telpa</th><th class="r">Skaits</th><th class="r">m²</th></tr></thead><tbody>${
-      T.map(t => `<tr><td>${esc(t.nosaukums)}${t.zona ? ' · ' + esc(t.zona.toLowerCase()) : ''}</td><td class="r">${esc(t.skaits)}</td><td class="r">${nf(t.m2)}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>`;
+    ${G.length ? `<div class="tw" style="margin-top:10px"><table class="tb"><thead><tr><th>${L3('Telpu grupa', 'Группа помещений', 'Premises group')}</th><th class="r">m²</th></tr></thead><tbody>${
+      G.map(g => `<tr><td><b style="display:block">${esc(g.nosaukums || L3('Telpu grupa', 'Группа помещений', 'Premises group'))}</b><small style="color:var(--ink3);font-weight:700">${esc([g.apz, g.lv].filter(Boolean).join(' · '))}</small>${parkBtn(g, true)}</td><td class="r">${g.m2 ? nf(g.m2) : '—'}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    ${T.length ? `<div class="tw" style="margin-top:10px"><table class="tb"><thead><tr><th>${L3('Koplietošanas telpa', 'Общее помещение', 'Common room')}</th><th class="r">${L3('Skaits', 'Кол-во', 'Count')}</th><th class="r">m²</th></tr></thead><tbody>${
+      T.map(t => `<tr><td>${esc(t.nosaukums)}${t.zona ? ' · ' + esc(VT(t.zona).toLowerCase()) : ''}</td><td class="r">${esc(t.skaits)}</td><td class="r">${nf(t.m2)}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>`;
 }
 function partSum(L) {   // kopsummas no sastāvdaļu kadastra datiem
   const t = { majas: 0, dz: 0, kopl: 0, pagr: 0, park: 0, platiba: 0, zeme: 0 }, zs = new Set();
@@ -601,82 +637,82 @@ function partsHtml(R) {
   const P = R.parts, t = partSum(P), r1 = (x) => nf(Math.round(x * 10) / 10);
   const one = (x) => { const d = x.kad, b = (d && d.buves) || [], B = b[0] || {};
     return `<div class="bld card" style="padding:14px;margin-top:10px"><div style="display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap"><h3 style="margin:0">${esc(x.adrese)}</h3>
-      ${x.anorm ? `<button class="pill" data-open="${esc(x.anorm)}">Atvērt ›</button>` : '<span class="chip w">nav objektu sarakstā</span>'}</div>
-      ${d ? `<div class="kv" style="margin-top:10px">${[['Dzīvokļi', b.reduce((a, y) => a + (+y.dzivokli || 0), 0)], ['Stāvi', B.virszemes_stavi], ['Kopplatība, m²', b.reduce((a, y) => a + (+y.kopplatiba_m2 || 0), 0)], ['Ekspluatācijā', B.ekspluatacijas_gads]]
-        .filter(([, v]) => v).map(([k, v]) => `<div><span>${k}</span><b>${/gads|Eksp/.test(k) ? esc(v) : nf(v)}</b></div>`).join('')}</div>` : `<p class="hint" style="margin:8px 0 0">${x.anorm ? 'Kadastra datu vēl nav — atveriet māju un nolasiet ar «SH Kadastrs».' : 'Šī māja nav objektu sarakstā.'}</p>`}</div>`; };
-  return `<div class="card clay"><b style="font-size:16px">Apvienots objekts · ${P.length} ${P.length === 1 ? 'māja' : 'mājas'}${R.manual ? ' · norādīts ar roku' : ''}</b>
-    <p style="margin:6px 0 10px;font-weight:600;color:var(--ink2);font-size:14px">Kadastrs ir katrai mājai atsevišķi. Kopsumma no ${t.majas} / ${P.length} mājām ar kadastra datiem.</p>
-    <div class="kv">${[['Dzīvokļi', t.dz, 0], ['Kopplatība, m²', t.platiba], ['Koplietošanas telpas, m²', t.kopl], ['t.sk. pagrabs, m²', t.pagr], ['Autostāvvietas, m²', t.park], ['Zeme, m²', t.zeme]]
-      .filter(([, v]) => v).map(([k, v]) => `<div><span>${k}</span><b>${r1(v)}</b></div>`).join('') || '<div><span>Kopsumma</span><b>—</b></div>'}</div></div>${P.map(one).join('')}`;
+      ${x.anorm ? `<button class="pill" data-open="${esc(x.anorm)}">${L3('Atvērt ›', 'Открыть ›', 'Open ›')}</button>` : '<span class="chip w">' + L3('nav objektu sarakstā', 'нет в списке объектов', 'not in property list') + '</span>'}</div>
+      ${d ? `<div class="kv" style="margin-top:10px">${[[L3('Dzīvokļi', 'Квартиры', 'Apartments'), b.reduce((a, y) => a + (+y.dzivokli || 0), 0)], [L3('Stāvi', 'Этажи', 'Floors'), B.virszemes_stavi], [L3('Kopplatība, m²', 'Общая площадь, m²', 'Total area, m²'), b.reduce((a, y) => a + (+y.kopplatiba_m2 || 0), 0)], [L3('Ekspluatācijā', 'В эксплуатации с', 'In use since'), B.ekspluatacijas_gads, 1]]
+        .filter(([, v]) => v).map(([k, v, yr]) => `<div><span>${k}</span><b>${yr ? esc(v) : nf(v)}</b></div>`).join('')}</div>` : `<p class="hint" style="margin:8px 0 0">${x.anorm ? L3('Kadastra datu vēl nav — atveriet māju un nolasiet ar «SH Kadastrs».', 'Данных кадастра ещё нет — откройте дом и считайте кнопкой «SH Kadastrs».', 'No cadastre data yet — open the house and read it with «SH Kadastrs».') : L3('Šī māja nav objektu sarakstā.', 'Этого дома нет в списке объектов.', 'This house is not in the property list.')}</p>`}</div>`; };
+  return `<div class="card clay"><b style="font-size:16px">${L3('Apvienots objekts', 'Объединённый объект', 'Combined property')} · ${L3(P.length + ' ' + (P.length === 1 ? 'māja' : 'mājas'), PLN(P.length, [], W_HOUSE[1], []), PLN(P.length, [], [], W_HOUSE[2]))}${R.manual ? L3(' · norādīts ar roku', ' · указано вручную', ' · set manually') : ''}</b>
+    <p style="margin:6px 0 10px;font-weight:600;color:var(--ink2);font-size:14px">${L3(`Kadastrs ir katrai mājai atsevišķi. Kopsumma no ${t.majas} / ${P.length} mājām ar kadastra datiem.`, `Кадастр у каждого дома отдельно. Итог по ${t.majas} / ${P.length} домам с данными кадастра.`, `Cadastre is separate for each house. Total from ${t.majas} / ${P.length} houses with cadastre data.`)}</p>
+    <div class="kv">${[[L3('Dzīvokļi', 'Квартиры', 'Apartments'), t.dz, 0], [L3('Kopplatība, m²', 'Общая площадь, m²', 'Total area, m²'), t.platiba], [L3('Koplietošanas telpas, m²', 'Общие помещения, m²', 'Common areas, m²'), t.kopl], [L3('t.sk. pagrabs, m²', 'в т.ч. подвал, m²', 'incl. basement, m²'), t.pagr], [L3('Autostāvvietas, m²', 'Автостоянки, m²', 'Parking, m²'), t.park], [L3('Zeme, m²', 'Земля, m²', 'Land, m²'), t.zeme]]
+      .filter(([, v]) => v).map(([k, v]) => `<div><span>${k}</span><b>${r1(v)}</b></div>`).join('') || '<div><span>' + L3('Kopsumma', 'Итого', 'Total') + '</span><b>—</b></div>'}</div></div>${P.map(one).join('')}`;
 }
 function partsEdit(R, keep) {
   const L = keep || (R.parts || []).map(x => x.adrese), low = L.map(x => x.toLowerCase());
   const street = (x) => String(x || '').split(/[\s,]+\d/)[0].trim().toLowerCase();
   const sts = [...new Set(String(R.obj.adrese).split(/[\/,]/).map(street).filter(x => x.length > 2))];
   const sug = S.D.objects.filter(o => o.anorm !== R.obj.anorm && !low.includes(o.adrese.toLowerCase()) && !/[\/]/.test(o.adrese) && sts.some(t => o.adrese.toLowerCase().startsWith(t))).slice(0, 8);
-  sheet(`<div class="hd"><h3>Sastāvdaļas · ${esc(R.obj.adrese)}</h3>${X}</div>
-    <p class="hint">Mājas, kas ietilpst šajā objektā. Objekta adrese visās lietotnēs paliek tā pati.</p>
-    <div class="list" id="ptL" style="margin:0 0 12px">${L.map((x, i) => `<div class="orow" style="display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:var(--r-lg,20px);background:var(--surf);margin-bottom:6px"><b style="flex:1">${esc(x)}</b><button class="pill" data-rm="${i}" aria-label="Noņemt ${esc(x)}">Noņemt</button></div>`).join('') || '<div class="empty">Nav nevienas mājas — nav apvienots</div>'}</div>
-    ${sug.length ? `<div class="f"><span class="lb">Tās pašas ielas mājas — pievienot ar vienu klikšķi</span><div class="chips" id="ptS">${sug.map(o => `<button data-add="${esc(o.adrese)}">+ ${esc(o.adrese)}</button>`).join('')}</div></div>` : ''}
-    <div class="f"><label for="ptN">Cita māja</label><div style="display:flex;gap:8px"><input id="ptN" list="ptNl" placeholder="Adrese, piem. Dignājas 3D" autocomplete="off" style="flex:1"><button class="pill dk" id="ptAdd">Pievienot</button></div>
+  sheet(`<div class="hd"><h3>${L3('Sastāvdaļas', 'Состав', 'Parts')} · ${esc(R.obj.adrese)}</h3>${X()}</div>
+    <p class="hint">${L3('Mājas, kas ietilpst šajā objektā. Objekta adrese visās lietotnēs paliek tā pati.', 'Дома, входящие в этот объект. Адрес объекта во всех приложениях остаётся тем же.', 'Houses that belong to this property. The property address stays the same in all apps.')}</p>
+    <div class="list" id="ptL" style="margin:0 0 12px">${L.map((x, i) => `<div class="orow" style="display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:var(--r-lg,20px);background:var(--surf);margin-bottom:6px"><b style="flex:1">${esc(x)}</b><button class="pill" data-rm="${i}" aria-label="${L3('Noņemt', 'Убрать', 'Remove')} ${esc(x)}">${L3('Noņemt', 'Убрать', 'Remove')}</button></div>`).join('') || '<div class="empty">' + L3('Nav nevienas mājas — nav apvienots', 'Нет ни одного дома — не объединён', 'No houses — not combined') + '</div>'}</div>
+    ${sug.length ? `<div class="f"><span class="lb">${L3('Tās pašas ielas mājas — pievienot ar vienu klikšķi', 'Дома на той же улице — добавить одним нажатием', 'Houses on the same street — add with one tap')}</span><div class="chips" id="ptS">${sug.map(o => `<button data-add="${esc(o.adrese)}">+ ${esc(o.adrese)}</button>`).join('')}</div></div>` : ''}
+    <div class="f"><label for="ptN">${L3('Cita māja', 'Другой дом', 'Another house')}</label><div style="display:flex;gap:8px"><input id="ptN" list="ptNl" placeholder="${L3('Adrese, piem.', 'Адрес, напр.', 'Address, e.g.')} Dignājas 3D" autocomplete="off" style="flex:1"><button class="pill dk" id="ptAdd">${L3('Pievienot', 'Добавить', 'Add')}</button></div>
       <datalist id="ptNl">${S.D.objects.filter(o => o.anorm !== R.obj.anorm && !low.includes(o.adrese.toLowerCase())).map(o => `<option value="${esc(o.adrese)}">`).join('')}</datalist></div>
-    <div class="chips"><button id="ptAuto">Automātiski pēc adreses</button><button id="ptNone">Nav apvienots</button></div>
-    <div class="acts"><button class="btn-lt" data-x>Atcelt</button><button class="btn-dk" id="ptSave">Saglabāt</button></div>`).parentNode.dataset.keep = '1';
-  const add = (x) => { x = String(x || '').trim(); if (!x) return; if (low.includes(x.toLowerCase())) return toast('Šī māja jau ir sarakstā', 'err'); partsEdit(R, L.concat(x)); setTimeout(() => $('ptN') && $('ptN').focus(), 30); };
+    <div class="chips"><button id="ptAuto">${L3('Automātiski pēc adreses', 'Автоматически по адресу', 'Automatically by address')}</button><button id="ptNone">${L3('Nav apvienots', 'Не объединён', 'Not combined')}</button></div>
+    <div class="acts"><button class="btn-lt" data-x>${L3('Atcelt', 'Отмена', 'Cancel')}</button><button class="btn-dk" id="ptSave">${L3('Saglabāt', 'Сохранить', 'Save')}</button></div>`).parentNode.dataset.keep = '1';
+  const add = (x) => { x = String(x || '').trim(); if (!x) return; if (low.includes(x.toLowerCase())) return toast(L3('Šī māja jau ir sarakstā', 'Этот дом уже в списке', 'This house is already in the list'), 'err'); partsEdit(R, L.concat(x)); setTimeout(() => $('ptN') && $('ptN').focus(), 30); };
   $('ptL').onclick = (e) => { const b = e.target.closest('[data-rm]'); if (b) partsEdit(R, L.filter((_, i) => i !== +b.dataset.rm)); };
   if ($('ptS')) $('ptS').onclick = (e) => { const b = e.target.closest('[data-add]'); if (b) add(b.dataset.add); };
   $('ptAdd').onclick = () => add($('ptN').value);
   $('ptN').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); add($('ptN').value); } };
   const go = async (parts, msg) => { try { await call('partsSave', { anorm: R.obj.anorm, parts }); closeSheet(); await load(); await openObj(R.obj.anorm); toast(msg); } catch (e) { toast(e.message, 'err'); } };
-  $('ptSave').onclick = () => { const n = $('ptN').value.trim(); go(n && !low.includes(n.toLowerCase()) ? L.concat(n) : L, 'Sastāvdaļas saglabātas'); };
-  $('ptAuto').onclick = () => go('auto', 'Sastāvdaļas — automātiski');
-  $('ptNone').onclick = () => go([], 'Atzīmēts: nav apvienots');
+  $('ptSave').onclick = () => { const n = $('ptN').value.trim(); go(n && !low.includes(n.toLowerCase()) ? L.concat(n) : L, L3('Sastāvdaļas saglabātas', 'Состав сохранён', 'Parts saved')); };
+  $('ptAuto').onclick = () => go('auto', L3('Sastāvdaļas — automātiski', 'Состав — автоматически', 'Parts — automatic'));
+  $('ptNone').onclick = () => go([], L3('Atzīmēts: nav apvienots', 'Отмечено: не объединён', 'Marked: not combined'));
 }
 function paneKad() {
   const R = S.obj, k = R.kad, p = $('opane');
   if (R.parts) {
     S.kadEdit = false;   // apvienotajā skatā atzīmes nemaina — tās maina katras mājas lapā
-    p.innerHTML = partsHtml(R) + (k ? `<div class="oh">Kadastra dati, kas saglabāti pašam apvienotajam objektam</div><div class="card">${kadHtml(k.dati)}</div>` : '');
+    p.innerHTML = partsHtml(R) + (k ? `<div class="oh">${L3('Kadastra dati, kas saglabāti pašam apvienotajam objektam', 'Данные кадастра, сохранённые для самого объединённого объекта', 'Cadastre data saved for the combined property itself')}</div><div class="card">${kadHtml(k.dati)}</div>` : '');
     p.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { S.otab = 'kad'; openObj(b.dataset.open); });
-    if (can('admin')) { p.insertAdjacentHTML('beforeend', '<div class="sec"><span></span><div class="chips"><button id="ptEdit">Labot sastāvdaļas</button></div></div>'); $('ptEdit').onclick = () => partsEdit(R); }
+    if (can('admin')) { p.insertAdjacentHTML('beforeend', '<div class="sec"><span></span><div class="chips"><button id="ptEdit">' + L3('Labot sastāvdaļas', 'Изменить состав', 'Edit parts') + '</button></div></div>'); $('ptEdit').onclick = () => partsEdit(R); }
     return;
   }
   S.kadEdit = can('admin');
-  p.innerHTML = k ? `<div class="card">${kadHtml(k.dati)}<p class="meta">Atjaunots ${esc(k.atjaunots)}${k.kas ? ' · ' + esc(k.kas) : ''}${/^https:\/\//i.test(k.avots || '') ? ` · <a href="${esc(k.avots)}" target="_blank" rel="noopener" style="color:inherit">avots kadastrs.lv</a>` : ''}</p></div>`
-    : `<div class="card clay"><b style="font-size:16px">Kadastra datu vēl nav</b><p style="margin:6px 0 0;font-weight:600;color:var(--ink2);font-size:14px">Atveriet šī objekta lapu kadastrs.lv (Meklēt būves → būve) un spiediet grāmatzīmi «SH Kadastrs» → «Atvērt Mājas lietā». Vai ielīmējiet lapas tekstu šeit.</p></div>`;
-  if (can('vaditajs')) p.insertAdjacentHTML('beforeend', `<div class="sec"><span></span><div class="chips"><button id="kNew">Ielīmēt tekstu no kadastra</button><button id="kHow">Safari poga</button></div></div>`);
+  p.innerHTML = k ? `<div class="card">${kadHtml(k.dati)}<p class="meta">${L3('Atjaunots', 'Обновлено', 'Updated')} ${esc(k.atjaunots)}${k.kas ? ' · ' + esc(k.kas) : ''}${/^https:\/\//i.test(k.avots || '') ? ` · <a href="${esc(k.avots)}" target="_blank" rel="noopener" style="color:inherit">${L3('avots', 'источник', 'source')} kadastrs.lv</a>` : ''}</p></div>`
+    : `<div class="card clay"><b style="font-size:16px">${L3('Kadastra datu vēl nav', 'Данных кадастра ещё нет', 'No cadastre data yet')}</b><p style="margin:6px 0 0;font-weight:600;color:var(--ink2);font-size:14px">${L3('Atveriet šī objekta lapu kadastrs.lv (Meklēt būves → būve) un spiediet grāmatzīmi «SH Kadastrs» → «Atvērt Mājas lietā». Vai ielīmējiet lapas tekstu šeit.', 'Откройте страницу этого объекта на kadastrs.lv (Meklēt būves → būve) и нажмите закладку «SH Kadastrs» → «Atvērt Mājas lietā». Или вставьте текст страницы здесь.', 'Open this property page on kadastrs.lv (Meklēt būves → building) and press the «SH Kadastrs» bookmark → «Atvērt Mājas lietā». Or paste the page text here.')}</p></div>`;
+  if (can('vaditajs')) p.insertAdjacentHTML('beforeend', `<div class="sec"><span></span><div class="chips"><button id="kNew">${L3('Ielīmēt tekstu no kadastra', 'Вставить текст из кадастра', 'Paste text from cadastre')}</button><button id="kHow">${L3('Safari poga', 'Кнопка Safari', 'Safari button')}</button></div></div>`);
   p.querySelectorAll('[data-park]').forEach(b => b.onclick = async () => {
     const i = +b.dataset.park, g = k.dati.grupas[i]; if (!g) return; const next = !gPark(g); busy(b, '…');
     try { const sv = await call('kadPark', { anorm: R.obj.anorm, i, apz: g.apz || '', park: next }); toast(parkMsg(next, sv)); await openObj(R.obj.anorm); }
     catch (e) { unbusy(b); toast(e.message, 'err'); } });
   if ($('kNew')) { $('kNew').onclick = () => impSheet('', '', '', R.obj.anorm); $('kHow').onclick = () => { S.obj = null; S.tab = 'poga'; render(); }; }
-  if (can('admin')) { p.insertAdjacentHTML('beforeend', '<div class="chips" style="justify-content:flex-end;margin-top:8px"><button id="ptEdit">Apvienots objekts? Norādīt mājas</button></div>'); $('ptEdit').onclick = () => partsEdit(R); }
+  if (can('admin')) { p.insertAdjacentHTML('beforeend', '<div class="chips" style="justify-content:flex-end;margin-top:8px"><button id="ptEdit">' + L3('Apvienots objekts? Norādīt mājas', 'Объединённый объект? Указать дома', 'Combined property? Set houses') + '</button></div>'); $('ptEdit').onclick = () => partsEdit(R); }
 }
 function paneDoc() {
   const R = S.obj, p = $('opane');
-  p.innerHTML = (can('vaditajs') ? `<div class="card" style="margin:0 0 12px"><div class="f"><label for="dKind">Dokumenta veids</label><select id="dKind">${S.D.kinds.map(x => `<option>${esc(x)}</option>`).join('')}</select></div>
-      <label class="pill dk big" style="width:100%;cursor:pointer">+ Pievienot dokumentu<input id="dFile" type="file" accept="application/pdf,image/*,.doc,.docx,.xls,.xlsx" multiple hidden></label>
-      <p class="meta" style="margin:8px 4px 0">PDF, bildes, Word, Excel · līdz 10 MB</p></div>` : '') +
+  p.innerHTML = (can('vaditajs') ? `<div class="card" style="margin:0 0 12px"><div class="f"><label for="dKind">${L3('Dokumenta veids', 'Тип документа', 'Document type')}</label><select id="dKind">${S.D.kinds.map(x => `<option>${esc(x)}</option>`).join('')}</select></div>
+      <label class="pill dk big" style="width:100%;cursor:pointer">${L3('+ Pievienot dokumentu', '+ Добавить документ', '+ Add document')}<input id="dFile" type="file" accept="application/pdf,image/*,.doc,.docx,.xls,.xlsx" multiple hidden></label>
+      <p class="meta" style="margin:8px 4px 0">${L3('PDF, bildes, Word, Excel · līdz 10 MB', 'PDF, фото, Word, Excel · до 10 MB', 'PDF, images, Word, Excel · up to 10 MB')}</p></div>` : '') +
     `<div class="list" id="dList">${R.docs.map(d => `<div class="doc"><span class="n">${esc((d.nosaukums.split('.').pop() || '').slice(0, 4).toUpperCase() || 'DOK')}</span>
       <span class="tx"><b>${esc(d.nosaukums)}</b><span>${esc(d.tips)} · ${kb(d.izmers)} · ${esc(d.laiks)}${d.pievienoja ? ' · ' + esc(d.pievienoja) : ''}</span></span>
-      <button class="pill" data-open="${esc(d.id)}">Atvērt</button>${can('vaditajs') ? `<button class="ib" data-del="${esc(d.id)}" aria-label="Noņemt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>` : ''}</div>`).join('') || '<div class="empty">Dokumentu vēl nav</div>'}</div>`;
+      <button class="pill" data-open="${esc(d.id)}">${L3('Atvērt', 'Открыть', 'Open')}</button>${can('vaditajs') ? `<button class="ib" data-del="${esc(d.id)}" aria-label="${L3('Noņemt', 'Убрать', 'Remove')}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>` : ''}</div>`).join('') || '<div class="empty">' + L3('Dokumentu vēl nav', 'Документов ещё нет', 'No documents yet') + '</div>'}</div>`;
   if ($('dFile')) $('dFile').onchange = (e) => upload(Array.from(e.target.files || []), $('dKind').value);
   $('dList').onclick = async (e) => {
     const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
     if (o) return openDoc(o.dataset.open, R.docs.find(x => x.id === o.dataset.open));
-    if (d && confirm('Noņemt dokumentu no mājas lietas?')) { try { await call('docDel', { id: d.dataset.del }); await openObj(R.obj.anorm); toast('Noņemts'); } catch (er) { toast(er.message, 'err'); } }
+    if (d && confirm(L3('Noņemt dokumentu no mājas lietas?', 'Убрать документ из дела дома?', 'Remove the document from the building file?'))) { try { await call('docDel', { id: d.dataset.del }); await openObj(R.obj.anorm); toast(L3('Noņemts', 'Убрано', 'Removed')); } catch (er) { toast(er.message, 'err'); } }
   };
 }
 const readAsData = (f) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
 async function upload(files, tips) {
   const a = S.obj.obj.anorm; let n = 0;
   for (const f of files) {
-    if (f.size > 10e6) { toast(f.name + ': par lielu (līdz 10 MB)', 'err'); continue; }
-    toast('Augšupielādē ' + f.name + '…');
+    if (f.size > 10e6) { toast(f.name + L3(': par lielu (līdz 10 MB)', ': слишком большой (до 10 MB)', ': too large (up to 10 MB)'), 'err'); continue; }
+    toast(L3('Augšupielādē ', 'Загрузка ', 'Uploading ') + f.name + '…');
     try { let data = await readAsData(f); if (/^data:;/.test(data) || /^data:application\/octet-stream/.test(data)) { const t = /\.docx$/i.test(f.name) ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : /\.xlsx$/i.test(f.name) ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : /\.pdf$/i.test(f.name) ? 'application/pdf' : ''; if (t) data = data.replace(/^data:[^;]*;/, 'data:' + t + ';'); }
       await call('docUpload', { anorm: a, name: f.name, tips, data }); n++; } catch (e) { toast(f.name + ': ' + e.message, 'err'); }
   }
-  if (n) { await openObj(a); S.otab = 'doc'; renderObj(); toast(n === 1 ? 'Dokuments pievienots' : n + ' dokumenti pievienoti'); }
+  if (n) { await openObj(a); S.otab = 'doc'; renderObj(); toast(n === 1 ? L3('Dokuments pievienots', 'Документ добавлен', 'Document added') : L3(n + ' dokumenti pievienoti', 'Добавлено: ' + PLN(n, [], ['документ', 'документа', 'документов'], []), n + ' documents added')); }
 }
 async function openDoc(id, d) {
   const w = window.open('', '_blank');
@@ -730,7 +766,7 @@ function noticesHtml(L, ED) {
 }
 function kontSheet(c) {
   const R = S.obj, x = c || {};
-  const sh = sheet(`<div class="hd"><h3>${c ? 'Kontakts' : 'Jauns kontakts'}</h3>${X}</div>
+  const sh = sheet(`<div class="hd"><h3>${c ? 'Kontakts' : 'Jauns kontakts'}</h3>${X()}</div>
     <div class="f"><label for="kV">Vārds, uzvārds</label><input id="kV" maxlength="80" value="${esc(x.vards || '')}"></div>
     <div class="f"><label for="kL">Loma</label><input id="kL" list="kLL" maxlength="60" value="${esc(x.loma || '')}" placeholder="piem. mājas vecākais"><datalist id="kLL">${LOMAS.map(l => `<option value="${esc(l)}">`).join('')}</datalist></div>
     <div class="f"><label for="kT">Tālrunis</label><input id="kT" type="tel" inputmode="tel" maxlength="30" value="${esc(x.tel || '')}"></div>
@@ -743,6 +779,8 @@ function kontSheet(c) {
   if ($('kDel')) $('kDel').onclick = async () => { if (!confirm('Noņemt kontaktu?')) return; try { const r = await call('contactDel', { id: x.id }); R.contacts = r.contacts; closeSheet(); renderObj(); toast('Noņemts'); } catch (e) { toast(e.message, 'err'); } };
 }
 const APPN = { pl: 'Pļaušana', logi: 'Logi', darz: 'Dārzniecība', stav: 'Stāvvieta', sniegs: 'Sniegs', aizv: 'Aizvietošana', izv: 'Izvešana', kais: 'Kaisāmmat.' };
+const APPN_T = { pl: ['Покос', 'Mowing'], logi: ['Окна', 'Windows'], darz: ['Сад', 'Gardening'], stav: ['Паркинг', 'Parking'], sniegs: ['Снег', 'Snow'], aizv: ['Замещение', 'Substitution'], izv: ['Вывоз', 'Removal'], kais: ['Посыпка', 'Gritting'] };
+const appN = (a) => { const t = APPN_T[a], l = LG(); return t && l !== 'lv' ? t[l === 'ru' ? 0 : 1] : (APPN[a] || a); };
 const APPC = { pl: 'mint', logi: 'sky', darz: 'mint', stav: 'sand', sniegs: 'lilac', aizv: 'mint', izv: 'sand', kais: 'sky' };
 /* ---------- I3/I4 pieteikumi par māju: iedzīvotāji (QR mājas lapa) un darbinieki («Pamanīju bojājumu», SMS BOJ) ---------- */
 const RQ_ST = { 'jauns': ['Jauns', 'w'], 'darbā': ['Darbā', ''], 'atrisināts': ['Atrisināts', 'ok'] };
@@ -764,13 +802,13 @@ async function paneReq() {
   const reload = (r) => { R.req = Object.assign({}, R.req, { list: r.list }); if (S.D && S.D.reqN) S.D.reqN[R.obj.anorm] = r.list.filter(x => x.statuss === 'jauns').length; renderObj(); };
   if ($('rqAi')) $('rqAi').onchange = async (e) => { try { await call('mlreqAi', { on: e.target.checked }); R.req.ai = e.target.checked; toast(e.target.checked ? 'AI kategorija ieslēgta' : 'AI kategorija izslēgta'); } catch (er) { toast(er.message, 'err'); e.target.checked = !e.target.checked; } };
   p.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { const r = L.find(x => x.id === b.dataset.rs);
-    sheet(`<div class="hd"><h3>Pieteikuma statuss</h3>${X}</div>
+    sheet(`<div class="hd"><h3>Pieteikuma statuss</h3>${X()}</div>
       <div class="f"><label for="rsS">Statuss</label><select id="rsS">${Q.st.map(v => `<option value="${esc(v)}" ${r.statuss === v ? 'selected' : ''}>${esc((RQ_ST[v] || [v])[0])}</option>`).join('')}</select></div>
       <div class="f"><label for="rsA">Atbilde (redz iedzīvotājs pēc saites)</label><input id="rsA" maxlength="300" value="${esc(r.atbilde || '')}" placeholder="Piem. Lampa nomainīta 29.11."></div>
       <div class="acts"><button class="btn-lt" data-x>Atcelt</button><button class="btn-dk" id="rsGo">Saglabāt</button></div>`);
     $('rsGo').onclick = async () => { const g = $('rsGo'); busy(g, '…'); try { const x = await call('reqSet', { id: r.id, statuss: $('rsS').value, atbilde: $('rsA').value }); closeSheet(); toast('Saglabāts'); reload(x); } catch (e) { unbusy(g); toast(e.message, 'err'); } }; });
   p.querySelectorAll('[data-rj]').forEach(b => b.onclick = () => { const r = L.find(x => x.id === b.dataset.rj), A = Q.apps || {};
-    sheet(`<div class="hd"><h3>Izveidot darbu</h3>${X}</div><p class="meta" style="margin:0 0 10px">${esc(r.kategorija || 'Cits')}: ${esc(r.teksts.slice(0, 160))}</p>
+    sheet(`<div class="hd"><h3>Izveidot darbu</h3>${X()}</div><p class="meta" style="margin:0 0 10px">${esc(r.kategorija || 'Cits')}: ${esc(r.teksts.slice(0, 160))}</p>
       <div class="f"><label for="rjA">Lietotne</label><select id="rjA">${Object.keys(A).map(k => `<option value="${k}">${esc(A[k])}</option>`).join('')}</select></div>
       <div class="f"><label for="rjD">Datums</label><input id="rjD" type="date" min="${addD(0)}" value="${addD(0)}"></div>
       <p class="hint">Aizvietošanā darbs tiek izveidots kā «jauns» — brigādi piešķir vadītājs. Grafika lietotnēs — vienreizējs pieteikums.</p>
@@ -795,7 +833,7 @@ function paneIek() {
 }
 function iekSheet(i) {
   const R = S.obj, V = R.iekVeidi || ['Cits'], TPL = R.iekTpl || {};
-  const s = sheet(`<div class="hd"><h3>${i ? 'Labot iekārtu' : 'Jauna iekārta / pārbaude'}</h3>${X}</div>
+  const s = sheet(`<div class="hd"><h3>${i ? 'Labot iekārtu' : 'Jauna iekārta / pārbaude'}</h3>${X()}</div>
     <div class="f"><label for="iV">Veids</label><select id="iV">${V.map(v => `<option ${i && i.veids === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
     <div class="f"><label for="iN">Nosaukums</label><input id="iN" maxlength="100" value="${esc(i ? i.nosaukums : '')}" placeholder="Piem. Lifts 1. kāpņu telpā"></div>
     <div class="row2c"><div class="f"><label for="iI">Apkope ik (mēneši)</label><input id="iI" type="number" min="1" max="120" inputmode="numeric" value="${i ? i.intervals : 12}"></div><div class="f"><label for="iP">Pēdējā apkope / pārbaude</label><input id="iP" type="date" value="${esc(i ? i.pedeja : '')}"></div></div>
@@ -812,7 +850,7 @@ function iekSheet(i) {
   $('iGo').onclick = () => go($('iGo')); if ($('iOff')) $('iOff').onclick = () => { if (confirm('Noņemt iekārtu no reģistra? Vēsture paliek.')) go($('iOff'), true); };
 }
 function apkSheet(i) {
-  const R = S.obj; sheet(`<div class="hd"><h3>Apkope · ${esc(i.nosaukums)}</h3>${X}</div>
+  const R = S.obj; sheet(`<div class="hd"><h3>Apkope · ${esc(i.nosaukums)}</h3>${X()}</div>
     <div class="row2c"><div class="f"><label for="aD">Datums</label><input id="aD" type="date" max="${addD(0)}" value="${addD(0)}"></div><div class="f"><label for="aK">Kas veica</label><input id="aK" maxlength="100" value="${esc(i.atbildigais || '')}"></div></div>
     <div class="f"><label for="aP">Piezīme</label><input id="aP" maxlength="500" placeholder="Piem. nomainīts filtrs; nākamreiz pārbaudīt…"></div>
     <div class="f"><label for="aDo">Dokuments (akta nr. vai saite)</label><input id="aDo" maxlength="300"></div>
@@ -836,7 +874,7 @@ function paneSk() {
 }
 function skSheet() {
   const R = S.obj, V = R.skVeidi || [], last = (R.skait || [])[0] || {}, P = [];
-  const s = sheet(`<div class="hd"><h3>Skaitītāja rādījums</h3>${X}</div>
+  const s = sheet(`<div class="hd"><h3>Skaitītāja rādījums</h3>${X()}</div>
     <div class="f"><label for="kV">Skaitītājs</label><select id="kV">${V.map(v => `<option ${last.veids === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
     <div class="row2c"><div class="f"><label for="kN">Nr. (ja vairāki)</label><input id="kN" maxlength="40" value="${esc(last.nr || '')}"></div><div class="f"><label for="kD">Datums</label><input id="kD" type="date" value="${addD(0)}"></div></div>
     <div class="f"><label for="kR">Rādījums</label><input id="kR" inputmode="decimal" placeholder="Piem. 12345,6"></div>
@@ -850,18 +888,18 @@ function skSheet() {
 /* ---------- G3 «Kas ko mainīja» — audita ieraksti par šo objektu ---------- */
 function changesHtml() {
   const C = S.obj.changes || [];
-  return `<div class="list">${C.map(c => `<div class="cm"><span class="d">${esc(lvS(c.laiks.slice(0, 10)))}<small>${esc(c.laiks.slice(11, 16))}</small></span><span class="tx"><b>${esc(c.lauks)}</b><span>${c.bija ? '<s>' + esc(String(c.bija).slice(0, 120)) + '</s> → ' : ''}${esc(String(c.kluva).slice(0, 200))}</span><span class="meta">${esc(c.kas)} · ${esc(c.modulis)}${c.objekts !== S.obj.obj.adrese ? ' · ' + esc(c.objekts) : ''}</span></span></div>`).join('') || '<div class="empty">Izmaiņu vēl nav</div>'}</div>`;
+  return `<div class="list">${C.map(c => `<div class="cm"><span class="d">${esc(lvS(c.laiks.slice(0, 10)))}<small>${esc(c.laiks.slice(11, 16))}</small></span><span class="tx"><b>${esc(c.lauks)}</b><span>${c.bija ? '<s>' + esc(String(c.bija).slice(0, 120)) + '</s> → ' : ''}${esc(String(c.kluva).slice(0, 200))}</span><span class="meta">${esc(c.kas)} · ${esc(c.modulis)}${c.objekts !== S.obj.obj.adrese ? ' · ' + esc(c.objekts) : ''}</span></span></div>`).join('') || '<div class="empty">' + L3('Izmaiņu vēl nav', 'Изменений ещё нет', 'No changes yet') + '</div>'}</div>`;
 }
 function paneHist() {
   const R = S.obj, HP = R.histParts || [];
-  if (S.hv === 'ch') { $('opane').innerHTML = `<div class="chips" id="hv" style="margin:0 0 8px"><button data-v="">Darbi</button><button data-v="ch" class="on">Izmaiņas · ${(R.changes || []).length}</button></div>` + changesHtml();
+  if (S.hv === 'ch') { $('opane').innerHTML = `<div class="chips" id="hv" style="margin:0 0 8px"><button data-v="">${L3('Darbi', 'Работы', 'Jobs')}</button><button data-v="ch" class="on">${L3('Izmaiņas', 'Изменения', 'Changes')} · ${(R.changes || []).length}</button></div>` + changesHtml();
     $('hv').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { S.hv = b.dataset.v; paneHist(); } }; return; }
   const H = S.hp && HP.length ? R.hist.concat(HP).sort((a, b) => String(b.datums).localeCompare(String(a.datums))) : R.hist, apps = [...new Set(H.map(h => h.app))], L = H.filter(h => !S.hf || h.app === S.hf);
-  $('opane').innerHTML = ((R.changes || []).length ? `<div class="chips" id="hv" style="margin:0 0 8px"><button data-v="" class="on">Darbi</button><button data-v="ch">Izmaiņas · ${R.changes.length}</button></div>` : '') + (HP.length ? `<div class="chips" id="hp" style="margin:0 0 8px"><button data-p="" class="${S.hp ? '' : 'on'}">Tikai šis objekts</button><button data-p="1" class="${S.hp ? 'on' : ''}">+ sastāvdaļu darbi · ${HP.length}</button></div>` : '') + (apps.length > 1 ? `<div class="chips" id="hf" style="margin:0 0 12px"><button data-f="" class="${!S.hf ? 'on' : ''}">Visi · ${H.length}</button>${apps.map(a => `<button data-f="${a}" class="${S.hf === a ? 'on' : ''}">${APPN[a] || a}</button>`).join('')}</div>` : '') +
+  $('opane').innerHTML = ((R.changes || []).length ? `<div class="chips" id="hv" style="margin:0 0 8px"><button data-v="" class="on">${L3('Darbi', 'Работы', 'Jobs')}</button><button data-v="ch">${L3('Izmaiņas', 'Изменения', 'Changes')} · ${R.changes.length}</button></div>` : '') + (HP.length ? `<div class="chips" id="hp" style="margin:0 0 8px"><button data-p="" class="${S.hp ? '' : 'on'}">${L3('Tikai šis objekts', 'Только этот объект', 'This property only')}</button><button data-p="1" class="${S.hp ? 'on' : ''}">${L3('+ sastāvdaļu darbi', '+ работы домов', '+ jobs of parts')} · ${HP.length}</button></div>` : '') + (apps.length > 1 ? `<div class="chips" id="hf" style="margin:0 0 12px"><button data-f="" class="${!S.hf ? 'on' : ''}">${L3('Visi', 'Все', 'All')} · ${H.length}</button>${apps.map(a => `<button data-f="${a}" class="${S.hf === a ? 'on' : ''}">${esc(appN(a))}</button>`).join('')}</div>` : '') +
     `<div class="list">${L.map(h => `<div class="hist ${h.plan ? 'plan' : ''}"><span class="d">${lvS(h.datums)}<small>${esc(String(h.datums || '').slice(0, 4))}</small></span>
       <span class="tx"><b>${esc(h.name)}${h.part ? ' · ' + esc(h.part) : ''}</b><span>${esc(h.statuss || '')}${h.kas ? ' · ' + esc(h.kas) : ''}${h.teksts ? ' · ' + esc(h.teksts) : ''}</span>
-      ${h.foto && h.foto.length ? `<span class="ph">${h.foto.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u.replace('sz=w1600', 'sz=w300'))}" alt="Bilde" loading="lazy" decoding="async"></a>`).join('')}</span>` : ''}</span>
-      <span class="chip ${APPC[h.app] || ''}">${esc(APPN[h.app] || h.app)}</span></div>`).join('') || '<div class="empty">Darbu vēl nav</div>'}</div>`;
+      ${h.foto && h.foto.length ? `<span class="ph">${h.foto.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u.replace('sz=w1600', 'sz=w300'))}" alt="${L3('Bilde', 'Фото', 'Photo')}" loading="lazy" decoding="async"></a>`).join('')}</span>` : ''}</span>
+      <span class="chip ${APPC[h.app] || ''}">${esc(appN(h.app))}</span></div>`).join('') || '<div class="empty">' + L3('Darbu vēl nav', 'Работ ещё нет', 'No jobs yet') + '</div>'}</div>`;
   if ($('hv')) $('hv').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { S.hv = b.dataset.v; paneHist(); } };
   if ($('hp')) $('hp').onclick = (e) => { const b = e.target.closest('[data-p]'); if (b) { S.hp = !!b.dataset.p; S.hf = ''; paneHist(); } };
   if ($('hf')) $('hf').onclick = (e) => { const b = e.target.closest('[data-f]'); if (b) { S.hf = b.dataset.f; paneHist(); } };
@@ -869,47 +907,47 @@ function paneHist() {
 
 /* ---------- imports no kadastra ---------- */
 function impSheet(text, url, title, anorm) {
-  const s = sheet(`<div class="hd"><h3>Dati no kadastra</h3>${X}</div>
-    ${text ? '' : '<p class="note">Kadastrs.lv lapā nospiediet ⌘A, ⌘C (vai Safari pogu — tā tekstu nokopē) un ielīmējiet šeit.</p>'}
-    <div class="f"><label for="impT">Kadastra lapas teksts</label><textarea id="impT" placeholder="Ielīmējiet kadastrs.lv objekta lapas tekstu">${esc(text)}</textarea></div>
-    <div class="acts"><button class="btn-lt" data-x>Atcelt</button><button class="btn-dk" id="impGo">Nolasīt datus</button></div>`);
+  const s = sheet(`<div class="hd"><h3>${L3('Dati no kadastra', 'Данные из кадастра', 'Data from cadastre')}</h3>${X()}</div>
+    ${text ? '' : '<p class="note">' + L3('Kadastrs.lv lapā nospiediet ⌘A, ⌘C (vai Safari pogu — tā tekstu nokopē) un ielīmējiet šeit.', 'На странице kadastrs.lv нажмите ⌘A, ⌘C (или кнопку Safari — она копирует текст) и вставьте сюда.', 'On the kadastrs.lv page press ⌘A, ⌘C (or the Safari button — it copies the text) and paste here.') + '</p>'}
+    <div class="f"><label for="impT">${L3('Kadastra lapas teksts', 'Текст страницы кадастра', 'Cadastre page text')}</label><textarea id="impT" placeholder="${L3('Ielīmējiet kadastrs.lv objekta lapas tekstu', 'Вставьте текст страницы объекта с kadastrs.lv', 'Paste the kadastrs.lv property page text')}">${esc(text)}</textarea></div>
+    <div class="acts"><button class="btn-lt" data-x>${L3('Atcelt', 'Отмена', 'Cancel')}</button><button class="btn-dk" id="impGo">${L3('Nolasīt datus', 'Считать данные', 'Read data')}</button></div>`);
   s.parentNode.dataset.keep = '1';
   S.imp = { url: url || '', title: title || '', anorm: anorm || '' };
   $('impGo').onclick = async () => {
-    const t = $('impT').value.trim(); if (t.length < 40) return toast('Ielīmējiet kadastra lapas tekstu', 'err');
-    const b = $('impGo'); busy(b, 'AI lasa…');
+    const t = $('impT').value.trim(); if (t.length < 40) return toast(L3('Ielīmējiet kadastra lapas tekstu', 'Вставьте текст страницы кадастра', 'Paste the cadastre page text'), 'err');
+    const b = $('impGo'); busy(b, L3('AI lasa…', 'AI читает…', 'AI is reading…'));
     try { const r = await call('kadParse', { text: t, url: S.imp.url, title: S.imp.title }); impPreview(r); } catch (e) { unbusy(b); toast(e.message, 'err'); }
   };
 }
-const stavMsg = (sv) => sv && sv.stavState === 'added' ? ' · pievienots Pazemes stāvvietām (' + sv.stav + ' m²)' : sv && sv.stavState === 'off' ? ' · Pazemes stāvvietas izslēgtas — nemainīts' : '';
+const stavMsg = (sv) => sv && sv.stavState === 'added' ? L3(' · pievienots Pazemes stāvvietām (', ' · добавлено в «Подземные паркинги» (', ' · added to Underground parking (') + sv.stav + ' m²)' : sv && sv.stavState === 'off' ? L3(' · Pazemes stāvvietas izslēgtas — nemainīts', ' · подземные паркинги выключены — без изменений', ' · Underground parking is off — unchanged') : '';
 const NEWV = '+new', shortAdr = (x) => String(x || '').split(',')[0].replace(/\s+iela\b/i, '').replace(/\s+/g, ' ').trim();
-const newOpt = (pre) => can('admin') ? `<option value="${NEWV}" ${pre === NEWV ? 'selected' : ''}>+ Izveidot jaunu objektu</option>` : '';
-const newBox = (id, v, show) => can('admin') ? `<div class="f" id="${id}Box" ${show ? '' : 'hidden'}><label for="${id}">Jaunā objekta adrese</label><input id="${id}" value="${esc(v)}" autocomplete="off"><p class="hint">Vadītāju, grupu un pārējo iestatīsiet cilnē «Objekts» pēc saglabāšanas.</p></div>` : '';
-const newBtn = (attr) => can('admin') ? `<button class="pill dk" ${attr} style="margin:-4px 0 10px">+ Izveidot objektu</button>` : '';
+const newOpt = (pre) => can('admin') ? `<option value="${NEWV}" ${pre === NEWV ? 'selected' : ''}>${L3('+ Izveidot jaunu objektu', '+ Создать новый объект', '+ Create new property')}</option>` : '';
+const newBox = (id, v, show) => can('admin') ? `<div class="f" id="${id}Box" ${show ? '' : 'hidden'}><label for="${id}">${L3('Jaunā objekta adrese', 'Адрес нового объекта', 'New property address')}</label><input id="${id}" value="${esc(v)}" autocomplete="off"><p class="hint">${L3('Vadītāju, grupu un pārējo iestatīsiet cilnē «Objekts» pēc saglabāšanas.', 'Руководителя, группу и остальное настроите во вкладке «Объект» после сохранения.', 'Supervisor, group and the rest are set in the «Property» tab after saving.')}</p></div>` : '';
+const newBtn = (attr) => can('admin') ? `<button class="pill dk" ${attr} style="margin:-4px 0 10px">${L3('+ Izveidot objektu', '+ Создать объект', '+ Create property')}</button>` : '';
 async function mkObj(adrese) {   // jauns objekts no kadastra → atgriež anorm
   const k = adrese.toLowerCase(), ex = S.D.objects.find(x => x.adrese.toLowerCase() === k); if (ex) return ex.anorm;   // atkārtots mēģinājums — jau izveidots
   await call('objSave', { old: '', obj: { adrese, grupa: 'SH objekti' } }); S.M = null; await load();
   const f = S.D.objects.find(x => x.adrese.toLowerCase() === k);
-  if (!f) throw new Error('Objekts izveidots, bet nav atrasts — atjaunojiet lapu'); return f.anorm;
+  if (!f) throw new Error(L3('Objekts izveidots, bet nav atrasts — atjaunojiet lapu', 'Объект создан, но не найден — обновите страницу', 'Property created but not found — reload the page')); return f.anorm;
 }
 const cleanDati = (d) => { const x = JSON.parse(JSON.stringify(d || {})); (x.grupas || []).forEach(g => { delete g._i; }); return x; };
 /* Vairākas būves vienā nolasījumā: katrai sava objekta izvēle; vai visas kopā vienā objektā */
 function impMulti(items, keep) {
   S.kadEdit = can('admin'); keep = keep || {};
-  const opts = (pre) => `<option value="">— nesaglabāt —</option>` + newOpt(pre) + S.D.objects.map(o => `<option value="${esc(o.anorm)}" ${o.anorm === pre ? 'selected' : ''}>${esc(o.adrese)}</option>`).join('');
-  const s = sheet(`<div class="hd"><h3>${items.length} mājas uz zemes gabala</h3>${X}</div>
-    <p class="note">Katra māja tiks saglabāta savā objektā. Ja kādu nevajag — izvēlieties «nesaglabāt».</p>
+  const opts = (pre, first) => `<option value="">${first || L3('— nesaglabāt —', '— не сохранять —', '— do not save —')}</option>` + newOpt(pre) + S.D.objects.map(o => `<option value="${esc(o.anorm)}" ${o.anorm === pre ? 'selected' : ''}>${esc(o.adrese)}</option>`).join('');
+  const s = sheet(`<div class="hd"><h3>${L3(items.length + ' mājas uz zemes gabala', PLN(items.length, [], W_HOUSE[1], []) + ' на участке', items.length + ' houses on the plot')}</h3>${X()}</div>
+    <p class="note">${L3('Katra māja tiks saglabāta savā objektā. Ja kādu nevajag — izvēlieties «nesaglabāt».', 'Каждый дом будет сохранён в своём объекте. Если какой-то не нужен — выберите «не сохранять».', 'Each house will be saved to its own property. If one is not needed — choose «do not save».')}</p>
     ${(() => { const used = new Set(); return items.map((r, i) => { const sug = r.ieteikumi || []; let pre = keep[i];
         if (pre == null) { const f = sug.find(x => !used.has(x.anorm)); pre = f ? f.anorm : ''; } if (pre) used.add(pre);
       return `<div class="card" data-bi="${i}" style="margin:0 0 12px"><h3 style="margin:0 0 8px;font-size:17px">${esc(r.name)}</h3>
-        <div class="f"><label for="mObj${i}">Objekts</label><select id="mObj${i}" data-m="${i}">${opts(pre)}</select></div>
+        <div class="f"><label for="mObj${i}">${L3('Objekts', 'Объект', 'Property')}</label><select id="mObj${i}" data-m="${i}">${opts(pre)}</select></div>
         ${newBox('mNew' + i, r._new != null ? r._new : shortAdr(r.name), pre === NEWV)}
-        ${sug.length ? `<div class="chips" style="margin:-4px 0 10px">${sug.map(x => `<button data-mi="${i}" data-a="${esc(x.anorm)}" class="${x.anorm === pre ? 'on' : ''}">${esc(x.adrese)}</button>`).join('')}</div>` : `<p class="note">Līdzīgs objekts nav atrasts — izvēlieties pats${can('admin') ? ' vai izveidojiet jaunu' : ''}.</p>${pre === NEWV ? '' : newBtn(`data-mk="${i}"`)}`}
-        <details><summary style="cursor:pointer;font-weight:800">Kadastra dati</summary>${kadHtml(r.dati)}</details></div>`; }).join(''); })()}
-    <div class="f"><label class="ochk"><input type="checkbox" id="mOne">Saglabāt visas kopā vienā objektā</label></div>
-    <div class="f" id="mOneBox" hidden><label for="mOneObj">Objekts visām mājām kopā</label><select id="mOneObj">${opts('').replace('— nesaglabāt —', '— izvēlieties objektu —')}</select></div>
+        ${sug.length ? `<div class="chips" style="margin:-4px 0 10px">${sug.map(x => `<button data-mi="${i}" data-a="${esc(x.anorm)}" class="${x.anorm === pre ? 'on' : ''}">${esc(x.adrese)}</button>`).join('')}</div>` : `<p class="note">${L3('Līdzīgs objekts nav atrasts — izvēlieties pats', 'Похожий объект не найден — выберите сами', 'No similar property found — choose yourself')}${can('admin') ? L3(' vai izveidojiet jaunu', ' или создайте новый', ' or create a new one') : ''}.</p>${pre === NEWV ? '' : newBtn(`data-mk="${i}"`)}`}
+        <details><summary style="cursor:pointer;font-weight:800">${L3('Kadastra dati', 'Данные кадастра', 'Cadastre data')}</summary>${kadHtml(r.dati)}</details></div>`; }).join(''); })()}
+    <div class="f"><label class="ochk"><input type="checkbox" id="mOne">${L3('Saglabāt visas kopā vienā objektā', 'Сохранить все вместе в одном объекте', 'Save all together in one property')}</label></div>
+    <div class="f" id="mOneBox" hidden><label for="mOneObj">${L3('Objekts visām mājām kopā', 'Объект для всех домов вместе', 'Property for all houses together')}</label><select id="mOneObj">${opts('', L3('— izvēlieties objektu —', '— выберите объект —', '— choose a property —'))}</select></div>
     ${newBox('mOneNew', shortAdr(items[0] && items[0].name), false)}
-    <div class="acts"><button class="btn-lt" data-x>Atcelt</button><button class="btn-dk" id="mSave">Saglabāt</button></div>`);
+    <div class="acts"><button class="btn-lt" data-x>${L3('Atcelt', 'Отмена', 'Cancel')}</button><button class="btn-dk" id="mSave">${L3('Saglabāt', 'Сохранить', 'Save')}</button></div>`);
   s.parentNode.dataset.keep = '1';
   const cur = () => Object.fromEntries(items.map((r, i) => { if ($('mNew' + i)) r._new = $('mNew' + i).value; return [i, $('mObj' + i).value]; }));
   const syncNew = (i) => { const bx = $('mNew' + i + 'Box'); if (bx) bx.hidden = $('mObj' + i).value !== NEWV; const mk = s.querySelector(`[data-mk="${i}"]`); if (mk) mk.hidden = $('mObj' + i).value === NEWV; };
@@ -922,31 +960,31 @@ function impMulti(items, keep) {
   $('mSave').onclick = async () => {
     const b = $('mSave');
     if ($('mOne').checked) {
-      let a = $('mOneObj').value; if (!a) return toast('Izvēlieties objektu', 'err');
-      const nn = a === NEWV ? $('mOneNew').value.trim() : ''; if (a === NEWV && !nn) return toast('Ierakstiet jaunā objekta adresi', 'err'); busy(b, 'Saglabā…');
-      try { if (nn) a = await mkObj(nn); const sv = await call('kadSave', { anorm: a, dati: cleanDati(S.impAll), url: S.imp.url }); closeSheet(); toast('Saglabāts vienā objektā' + stavMsg(sv)); S.otab = 'kad'; await load(); await openObj(a); } catch (e) { unbusy(b); toast(e.message, 'err'); }
+      let a = $('mOneObj').value; if (!a) return toast(L3('Izvēlieties objektu', 'Выберите объект', 'Choose a property'), 'err');
+      const nn = a === NEWV ? $('mOneNew').value.trim() : ''; if (a === NEWV && !nn) return toast(L3('Ierakstiet jaunā objekta adresi', 'Введите адрес нового объекта', 'Enter the new property address'), 'err'); busy(b, SAV());
+      try { if (nn) a = await mkObj(nn); const sv = await call('kadSave', { anorm: a, dati: cleanDati(S.impAll), url: S.imp.url }); closeSheet(); toast(L3('Saglabāts vienā objektā', 'Сохранено в одном объекте', 'Saved in one property') + stavMsg(sv)); S.otab = 'kad'; await load(); await openObj(a); } catch (e) { unbusy(b); toast(e.message, 'err'); }
       return;
     }
     const sel = items.map((r, i) => ({ r, a: $('mObj' + i).value, n: $('mObj' + i).value === NEWV ? $('mNew' + i).value.trim() : '' })).filter(x => x.a);
-    if (!sel.length) return toast('Izvēlieties objektu vismaz vienai mājai', 'err');
-    if (sel.some(x => x.a === NEWV && !x.n)) return toast('Ierakstiet jaunā objekta adresi', 'err');
+    if (!sel.length) return toast(L3('Izvēlieties objektu vismaz vienai mājai', 'Выберите объект хотя бы для одного дома', 'Choose a property for at least one house'), 'err');
+    if (sel.some(x => x.a === NEWV && !x.n)) return toast(L3('Ierakstiet jaunā objekta adresi', 'Введите адрес нового объекта', 'Enter the new property address'), 'err');
     const keyOf = (x) => x.a === NEWV ? 'n:' + x.n.toLowerCase() : x.a;
-    if (new Set(sel.map(keyOf)).size < sel.length) return toast('Divām mājām izvēlēts viens objekts — atzīmējiet «kopā vienā objektā» vai izvēlieties citu', 'err');
-    busy(b, 'Saglabā…'); const msgs = [];
+    if (new Set(sel.map(keyOf)).size < sel.length) return toast(L3('Divām mājām izvēlēts viens objekts — atzīmējiet «kopā vienā objektā» vai izvēlieties citu', 'Для двух домов выбран один объект — отметьте «вместе в одном объекте» или выберите другой', 'Two houses have the same property — tick «together in one property» or choose another'), 'err');
+    busy(b, SAV()); const msgs = [];
     try { for (const x of sel) { if (x.a === NEWV) { x.a = await mkObj(x.n); } const sv = await call('kadSave', { anorm: x.a, dati: cleanDati(x.r.dati), url: S.imp.url }); msgs.push(stavMsg(sv)); }
-      closeSheet(); toast('Saglabātas ' + sel.length + ' mājas' + msgs.filter(Boolean).join('')); S.otab = 'kad'; await load(); await openObj(sel[0].a); }
+      closeSheet(); toast(L3('Saglabātas ' + sel.length + ' mājas', 'Сохранено: ' + PLN(sel.length, [], W_HOUSE[1], []), 'Saved ' + sel.length + ' houses') + msgs.filter(Boolean).join('')); S.otab = 'kad'; await load(); await openObj(sel[0].a); }
     catch (e) { unbusy(b); toast(e.message, 'err'); }
   };
 }
 function impPreview(r, keep) {
   S.kadEdit = can('admin');
   const sug = r.ieteikumi || [], pre = keep || S.imp.anorm || (sug[0] && sug[0].anorm) || '';
-  const s = sheet(`<div class="hd"><h3>Pārbaudiet un saglabājiet</h3>${X}</div>
-    <div class="f"><label for="impObj">Objekts</label><select id="impObj"><option value="">— izvēlieties objektu —</option>${newOpt(pre)}${S.D.objects.map(o => `<option value="${esc(o.anorm)}" ${o.anorm === pre ? 'selected' : ''}>${esc(o.adrese)}</option>`).join('')}</select></div>
-    ${sug.length ? `<div class="chips" id="impSug" style="margin:-4px 0 12px">${sug.map(x => `<button data-a="${esc(x.anorm)}" class="${x.anorm === pre ? 'on' : ''}">${esc(x.adrese)}</button>`).join('')}</div>` : (r.dati && r.dati.adrese ? `<p class="note">Kadastrā: ${esc(r.dati.adrese)} — līdzīgs objekts nav atrasts, izvēlieties pats${can('admin') ? ' vai izveidojiet jaunu' : ''}.</p>${pre === NEWV ? '' : newBtn('id="impMk"')}` : '')}
+  const s = sheet(`<div class="hd"><h3>${L3('Pārbaudiet un saglabājiet', 'Проверьте и сохраните', 'Check and save')}</h3>${X()}</div>
+    <div class="f"><label for="impObj">${L3('Objekts', 'Объект', 'Property')}</label><select id="impObj"><option value="">${L3('— izvēlieties objektu —', '— выберите объект —', '— choose a property —')}</option>${newOpt(pre)}${S.D.objects.map(o => `<option value="${esc(o.anorm)}" ${o.anorm === pre ? 'selected' : ''}>${esc(o.adrese)}</option>`).join('')}</select></div>
+    ${sug.length ? `<div class="chips" id="impSug" style="margin:-4px 0 12px">${sug.map(x => `<button data-a="${esc(x.anorm)}" class="${x.anorm === pre ? 'on' : ''}">${esc(x.adrese)}</button>`).join('')}</div>` : (r.dati && r.dati.adrese ? `<p class="note">${L3('Kadastrā', 'В кадастре', 'In cadastre')}: ${esc(r.dati.adrese)} ${L3('— līdzīgs objekts nav atrasts, izvēlieties pats', '— похожий объект не найден, выберите сами', '— no similar property found, choose yourself')}${can('admin') ? L3(' vai izveidojiet jaunu', ' или создайте новый', ' or create a new one') : ''}.</p>${pre === NEWV ? '' : newBtn('id="impMk"')}` : '')}
     ${newBox('impNew', r._new != null ? r._new : shortAdr(r.dati && r.dati.adrese), pre === NEWV)}
     <div class="card">${kadHtml(r.dati)}</div>
-    <div class="acts"><button class="btn-lt" data-x>Atcelt</button><button class="btn-dk" id="impSave">Saglabāt mājas lietā</button></div>`);
+    <div class="acts"><button class="btn-lt" data-x>${L3('Atcelt', 'Отмена', 'Cancel')}</button><button class="btn-dk" id="impSave">${L3('Saglabāt mājas lietā', 'Сохранить в деле дома', 'Save to building file')}</button></div>`);
   s.parentNode.dataset.keep = '1';
   s.querySelectorAll('[data-park]').forEach(b => b.onclick = () => { const g = (r.dati.grupas || [])[+b.dataset.park]; if (!g) return; g.park = !gPark(g); if ($('impNew')) r._new = $('impNew').value; impPreview(r, $('impObj').value); });
   const syncI = () => { if ($('impNewBox')) $('impNewBox').hidden = $('impObj').value !== NEWV; if ($('impMk')) $('impMk').hidden = $('impObj').value === NEWV; };
@@ -954,11 +992,11 @@ function impPreview(r, keep) {
   if ($('impMk')) $('impMk').onclick = () => { $('impObj').value = NEWV; syncI(); $('impNew').focus(); };
   if ($('impSug')) $('impSug').onclick = (e) => { const b = e.target.closest('[data-a]'); if (!b) return; $('impObj').value = b.dataset.a; syncI(); $('impSug').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
   $('impSave').onclick = async () => {
-    let a = $('impObj').value; if (!a) return toast('Izvēlieties objektu', 'err');
-    const nn = a === NEWV ? $('impNew').value.trim() : ''; if (a === NEWV && !nn) return toast('Ierakstiet jaunā objekta adresi', 'err');
-    const b = $('impSave'); busy(b, 'Saglabā…');
+    let a = $('impObj').value; if (!a) return toast(L3('Izvēlieties objektu', 'Выберите объект', 'Choose a property'), 'err');
+    const nn = a === NEWV ? $('impNew').value.trim() : ''; if (a === NEWV && !nn) return toast(L3('Ierakstiet jaunā objekta adresi', 'Введите адрес нового объекта', 'Enter the new property address'), 'err');
+    const b = $('impSave'); busy(b, SAV());
     const dati = JSON.parse(JSON.stringify(r.dati || {})); (dati.grupas || []).forEach(x => { delete x._i; });
-    try { if (nn) { a = await mkObj(nn); } const sv = await call('kadSave', { anorm: a, dati, url: S.imp.url }); closeSheet(); toast(sv && sv.stavState === 'added' ? 'Saglabāts · pievienots Pazemes stāvvietām (' + sv.stav + ' m²)' : sv && sv.stavState === 'off' ? 'Saglabāts · Pazemes stāvvietas šim objektam izslēgtas — nemainīts' : 'Kadastra dati saglabāti'); S.otab = 'kad'; await load(); await openObj(a); } catch (e) { unbusy(b); toast(e.message, 'err'); }
+    try { if (nn) { a = await mkObj(nn); } const sv = await call('kadSave', { anorm: a, dati, url: S.imp.url }); closeSheet(); toast(sv && sv.stavState === 'added' ? L3('Saglabāts · pievienots Pazemes stāvvietām (', 'Сохранено · добавлено в «Подземные паркинги» (', 'Saved · added to Underground parking (') + sv.stav + ' m²)' : sv && sv.stavState === 'off' ? L3('Saglabāts · Pazemes stāvvietas šim objektam izslēgtas — nemainīts', 'Сохранено · подземные паркинги для этого объекта выключены — без изменений', 'Saved · underground parking is off for this property — unchanged') : L3('Kadastra dati saglabāti', 'Данные кадастра сохранены', 'Cadastre data saved')); S.otab = 'kad'; await load(); await openObj(a); } catch (e) { unbusy(b); toast(e.message, 'err'); }
   };
 }
 /* Safari poga: kadastrs.lv logs (opener) sūta lapas tekstu. Pārbauda, ka ziņa tiešām no kadastrs.lv */
@@ -967,7 +1005,7 @@ let impGot = false;
 addEventListener('message', (e) => {
   const m = e.data; if (!m || m.sh !== 'ml-kad' || !KAD_ORIGIN(e.origin)) return;
   impGot = true; try { e.source.postMessage({ sh: 'ml-got' }, e.origin); } catch (x) {}
-  const go = () => { if (!can('vaditajs')) return toast('Jums ir tikai skatīšanās tiesības', 'err'); impSheet(String(m.text || '').slice(0, 60000), String(m.url || ''), String(m.title || '')); $('impGo').click(); };
+  const go = () => { if (!can('vaditajs')) return toast(L3('Jums ir tikai skatīšanās tiesības', 'У вас права только на просмотр', 'You have view-only rights'), 'err'); impSheet(String(m.text || '').slice(0, 60000), String(m.url || ''), String(m.title || '')); $('impGo').click(); };
   if (S.D) go(); else { const t = setInterval(() => { if (S.D) { clearInterval(t); go(); } }, 300); }
 });
 function waitKad() {
@@ -979,20 +1017,26 @@ function waitKad() {
 /* ---------- Safari poga (bookmarklet) ---------- */
 const BM = "javascript:(function(){var s=document.createElement('script');s.src='https://vaitkevix.github.io/budzets/kadastrs.js?'+Date.now();document.body.appendChild(s)})()";   // tā pati «SH Kadastrs» poga, kas Budžetā
 function renderPoga() {
-  $('view').innerHTML = `<h1 class="pt">Safari poga</h1>
-    <div class="card clay" style="margin:0 0 12px"><b style="font-size:16px">Kā tas strādā</b><p style="margin:6px 0 0;font-weight:600;color:var(--ink2);font-size:14px;line-height:1.5">Tā pati grāmatzīme <b>«SH Kadastrs»</b>, kas Budžetā. Atverat būvi <b>kadastrs.lv</b> (ar Smart-ID), nospiežat grāmatzīmi, pagaidāt, kamēr nolasa, un spiežat <b>«Atvērt Mājas lietā»</b>. Izvēlaties objektu un saglabājat.</p></div>
-    <div class="card" style="margin:0 0 12px"><b style="font-size:16px">1. Pievienojiet pogu Safari (Mac)</b>
-      <ol class="steps" style="margin-top:8px"><li>Ieslēdziet izlases joslu: <b>Skats → Rādīt izlases joslu</b> (⇧⌘B).</li><li>Ievelciet šo pogu izlases joslā:</li></ol>
+  $('view').innerHTML = `<h1 class="pt">${L3('Safari poga', 'Кнопка Safari', 'Safari button')}</h1>
+    <div class="card clay" style="margin:0 0 12px"><b style="font-size:16px">${L3('Kā tas strādā', 'Как это работает', 'How it works')}</b><p style="margin:6px 0 0;font-weight:600;color:var(--ink2);font-size:14px;line-height:1.5">${L3('Tā pati grāmatzīme <b>«SH Kadastrs»</b>, kas Budžetā. Atverat būvi <b>kadastrs.lv</b> (ar Smart-ID), nospiežat grāmatzīmi, pagaidāt, kamēr nolasa, un spiežat <b>«Atvērt Mājas lietā»</b>. Izvēlaties objektu un saglabājat.',
+      'Та же закладка <b>«SH Kadastrs»</b>, что и в «Бюджете». Откройте строение на <b>kadastrs.lv</b> (через Smart-ID), нажмите закладку, подождите, пока считает, и нажмите <b>«Atvērt Mājas lietā»</b>. Выберите объект и сохраните.',
+      'The same <b>«SH Kadastrs»</b> bookmark as in Budget. Open the building on <b>kadastrs.lv</b> (with Smart-ID), press the bookmark, wait while it reads, and press <b>«Atvērt Mājas lietā»</b>. Choose the property and save.')}</p></div>
+    <div class="card" style="margin:0 0 12px"><b style="font-size:16px">${L3('1. Pievienojiet pogu Safari (Mac)', '1. Добавьте кнопку в Safari (Mac)', '1. Add the button to Safari (Mac)')}</b>
+      <ol class="steps" style="margin-top:8px">${L3('<li>Ieslēdziet izlases joslu: <b>Skats → Rādīt izlases joslu</b> (⇧⌘B).</li><li>Ievelciet šo pogu izlases joslā:</li>', '<li>Включите панель избранного: <b>Вид → Показать панель избранного</b> (⇧⌘B).</li><li>Перетащите эту кнопку на панель избранного:</li>', '<li>Turn on the Favorites bar: <b>View → Show Favorites Bar</b> (⇧⌘B).</li><li>Drag this button to the Favorites bar:</li>')}</ol>
       <p style="margin:10px 0"><a class="bm" id="bm" href="#" onclick="return false" draggable="true">${HOUSE} SH Kadastrs</a></p>
-      <p class="meta">Ja ievilkt neizdodas: pievienojiet jebkuru lapu izlasei (⌘D), tad <b>Grāmatzīmes → Rediģēt grāmatzīmes</b>, nosaukums «SH Kadastrs», adreses vietā ielīmējiet kodu:</p>
+      <p class="meta">${L3('Ja ievilkt neizdodas: pievienojiet jebkuru lapu izlasei (⌘D), tad <b>Grāmatzīmes → Rediģēt grāmatzīmes</b>, nosaukums «SH Kadastrs», adreses vietā ielīmējiet kodu:', 'Если перетащить не получается: добавьте любую страницу в избранное (⌘D), затем <b>Закладки → Редактировать закладки</b>, название «SH Kadastrs», вместо адреса вставьте код:', 'If dragging does not work: add any page to Favorites (⌘D), then <b>Bookmarks → Edit Bookmarks</b>, name «SH Kadastrs», paste the code instead of the address:')}</p>
       <textarea class="code" id="bmCode" readonly></textarea>
-      <div class="chips" style="margin-top:8px"><button id="bmCopy">Kopēt kodu</button></div></div>
+      <div class="chips" style="margin-top:8px"><button id="bmCopy">${L3('Kopēt kodu', 'Копировать код', 'Copy code')}</button></div></div>
     <div class="card" style="margin:0 0 12px"><b style="font-size:16px">iPhone / iPad</b>
-      <ol class="steps" style="margin-top:8px"><li>Safari pievienojiet jebkuru lapu grāmatzīmēm.</li><li><b>Grāmatzīmes → Rediģēt</b> → šī grāmatzīme → adresē ielīmējiet kodu (nokopējiet ar pogu augstāk).</li><li>kadastrs.lv lapā atveriet grāmatzīmes un pieskarieties «SH Kadastrs».</li></ol></div>
-    <div class="card"><b style="font-size:16px">2. Lietošana</b><ol class="steps" style="margin-top:8px"><li>kadastrs.lv ar Smart-ID: <b>Meklēt būves</b> → atveriet būvi.</li><li>Spiediet <b>SH Kadastrs</b> — labajā augšā parādās lodziņš, gaidiet «Gatavs ✓».</li><li>Spiediet <b>Atvērt Mājas lietā</b>, pārbaudiet objektu un <b>Saglabāt</b>.</li></ol></div>`;
+      <ol class="steps" style="margin-top:8px">${L3('<li>Safari pievienojiet jebkuru lapu grāmatzīmēm.</li><li><b>Grāmatzīmes → Rediģēt</b> → šī grāmatzīme → adresē ielīmējiet kodu (nokopējiet ar pogu augstāk).</li><li>kadastrs.lv lapā atveriet grāmatzīmes un pieskarieties «SH Kadastrs».</li>',
+        '<li>В Safari добавьте любую страницу в закладки.</li><li><b>Закладки → Изменить</b> → эта закладка → в адрес вставьте код (скопируйте кнопкой выше).</li><li>На странице kadastrs.lv откройте закладки и нажмите «SH Kadastrs».</li>',
+        '<li>In Safari, bookmark any page.</li><li><b>Bookmarks → Edit</b> → this bookmark → paste the code into the address (copy it with the button above).</li><li>On the kadastrs.lv page open bookmarks and tap «SH Kadastrs».</li>')}</ol></div>
+    <div class="card"><b style="font-size:16px">${L3('2. Lietošana', '2. Использование', '2. How to use')}</b><ol class="steps" style="margin-top:8px">${L3('<li>kadastrs.lv ar Smart-ID: <b>Meklēt būves</b> → atveriet būvi.</li><li>Spiediet <b>SH Kadastrs</b> — labajā augšā parādās lodziņš, gaidiet «Gatavs ✓».</li><li>Spiediet <b>Atvērt Mājas lietā</b>, pārbaudiet objektu un <b>Saglabāt</b>.</li>',
+        '<li>kadastrs.lv через Smart-ID: <b>Meklēt būves</b> → откройте строение.</li><li>Нажмите <b>SH Kadastrs</b> — справа вверху появится окошко, ждите «Gatavs ✓».</li><li>Нажмите <b>Atvērt Mājas lietā</b>, проверьте объект и <b>Сохранить</b>.</li>',
+        '<li>kadastrs.lv with Smart-ID: <b>Meklēt būves</b> → open the building.</li><li>Press <b>SH Kadastrs</b> — a box appears top right, wait for «Gatavs ✓».</li><li>Press <b>Atvērt Mājas lietā</b>, check the property and <b>Save</b>.</li>')}</ol></div>`;
   $('bm').setAttribute('href', BM); $('bmCode').value = BM;
-  $('bm').onclick = (e) => { e.preventDefault(); toast('Ievelciet pogu izlases joslā — nespiediet šeit'); };
-  $('bmCopy').onclick = async () => { try { await navigator.clipboard.writeText(BM); toast('Kods nokopēts'); } catch (e) { $('bmCode').select(); document.execCommand('copy'); toast('Kods nokopēts'); } };
+  $('bm').onclick = (e) => { e.preventDefault(); toast(L3('Ievelciet pogu izlases joslā — nespiediet šeit', 'Перетащите кнопку на панель избранного — не нажимайте здесь', 'Drag the button to the Favorites bar — do not click here')); };
+  $('bmCopy').onclick = async () => { try { await navigator.clipboard.writeText(BM); toast(L3('Kods nokopēts', 'Код скопирован', 'Code copied')); } catch (e) { $('bmCode').select(); document.execCommand('copy'); toast(L3('Kods nokopēts', 'Код скопирован', 'Code copied')); } };
 }
 
 /* «SH Kadastrs» poga (tā pati, kas Budžetā) atver #ml/kadastrs=<base64url JSON> */
@@ -1020,45 +1064,45 @@ function parseTelpas(str) {
     const k = m[1].trim().toLowerCase(), e = o[k] || (o[k] = { nosaukums: cap(m[1].trim()), m2: 0, skaits: 0 }); e.m2 += parseFloat(m[2].replace(',', '.')) || 0; e.skaits += +m[3] || 1; });
   return Object.values(o).map(t => Object.assign(t, { m2: Math.round(t.m2 * 10) / 10 })).sort((a, b) => b.m2 - a.m2);
 }
-const ZONAS = ['Virszeme', 'Pagrabs', 'Bēniņi / jumts'];
+const ZONAS = ['Virszeme', 'Pagrabs', 'Bēniņi / jumts'];   // vērtības (salīdzina) — rāda caur VT()
 function telpasTbl(T) {
   if (!T.length) return '';
   if (T.some(t => t.zona)) return ZONAS.concat([...new Set(T.map(t => t.zona))].filter(z => ZONAS.indexOf(z) === -1))
-    .map(z => telpasTbl1(T.filter(t => (t.zona || 'Virszeme') === z), 'Koplietošanas telpas · ' + z.toLowerCase())).join('');
-  return telpasTbl1(T, 'Koplietošanas telpas');
+    .map(z => telpasTbl1(T.filter(t => (t.zona || 'Virszeme') === z), L3('Koplietošanas telpas', 'Общие помещения', 'Common areas') + ' · ' + VT(z).toLowerCase())).join('');
+  return telpasTbl1(T, L3('Koplietošanas telpas', 'Общие помещения', 'Common areas'));
 }
 function telpasTbl1(T, title) {
   if (!T.length) return '';
   const tm = T.reduce((s, t) => s + t.m2, 0), ts = T.reduce((s, t) => s + t.skaits, 0);
-  return `<div class="bld"><h3>${esc(title)}</h3><div class="tw"><table class="tb"><thead><tr><th>Telpa</th><th class="r">Skaits</th><th class="r">Platība, m²</th></tr></thead><tbody>${
-    T.map(t => `<tr><td>${esc(t.nosaukums)}</td><td class="r">${esc(t.skaits)}</td><td class="r">${nf(t.m2)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Kopā</td><td class="r">${esc(ts)}</td><td class="r">${nf(Math.round(tm * 10) / 10)}</td></tr></tfoot></table></div></div>`;
+  return `<div class="bld"><h3>${esc(title)}</h3><div class="tw"><table class="tb"><thead><tr><th>${L3('Telpa', 'Помещение', 'Room')}</th><th class="r">${L3('Skaits', 'Кол-во', 'Count')}</th><th class="r">${L3('Platība, m²', 'Площадь, m²', 'Area, m²')}</th></tr></thead><tbody>${
+    T.map(t => `<tr><td>${esc(t.nosaukums)}</td><td class="r">${esc(t.skaits)}</td><td class="r">${nf(t.m2)}</td></tr>`).join('')}</tbody><tfoot><tr><td>${L3('Kopā', 'Итого', 'Total')}</td><td class="r">${esc(ts)}</td><td class="r">${nf(Math.round(tm * 10) / 10)}</td></tr></tfoot></table></div></div>`;
 }
 /* Telpu grupa ir autostāvvieta: nosaukums/veids, telpas grupā (no pogas) vai atzīmēts ar roku (park true/false) */
 /* Tā pati loģika kā Worker majaslieta.js gPark / parkingM2 (virszemes/ārtelpas stāvvietas nav pazemes) */
 const gPark = (g) => g.park === true || (g.park !== false && (isPark(g.nosaukums + ' ' + g.lv) || (Array.isArray(g.telpas_n) && g.telpas_n.some(isPark))));
 const overGround = (x) => /virszem|ārtelp/i.test(String(x || ''));
-const parkBtn = (g, on) => S.kadEdit && g._i != null ? `<button class="pk ${on ? 'on' : ''}" data-park="${g._i}" title="${on ? 'Noņemt atzīmi — nav autostāvvieta' : 'Atzīmēt kā autostāvvietu'}">Autostāvvieta</button>` : '';
+const parkBtn = (g, on) => S.kadEdit && g._i != null ? `<button class="pk ${on ? 'on' : ''}" data-park="${g._i}" title="${on ? L3('Noņemt atzīmi — nav autostāvvieta', 'Снять отметку — не автостоянка', 'Unmark — not parking') : L3('Atzīmēt kā autostāvvietu', 'Отметить как автостоянку', 'Mark as parking')}">${L3('Autostāvvieta', 'Автостоянка', 'Parking')}</button>` : '';
 /* Godīgs paziņojums: kas notika ar Pazemes stāvvietām */
 function parkMsg(on, sv) {
   const st = (sv && sv.stavState) || '';
-  if (on) return st === 'added' ? 'Atzīmēts · pievienots Pazemes stāvvietām (' + sv.stav + ' m²)' : st === 'in' ? 'Atzīmēts · jau ir Pazemes stāvvietās' : st === 'off' ? 'Atzīmēts · Pazemes stāvvietas šim objektam izslēgtas cilnē Objekts' : 'Atzīmēts kā autostāvvieta (virszemes — Pazemes stāvvietās nepievieno)';
-  return st === 'in' ? 'Noņemts · Pazemes stāvvietās nemainīts — izslēdziet pakalpojumu cilnē Objekts' : 'Noņemts';
+  if (on) return st === 'added' ? L3('Atzīmēts · pievienots Pazemes stāvvietām (', 'Отмечено · добавлено в «Подземные паркинги» (', 'Marked · added to Underground parking (') + sv.stav + ' m²)' : st === 'in' ? L3('Atzīmēts · jau ir Pazemes stāvvietās', 'Отмечено · уже есть в «Подземных паркингах»', 'Marked · already in Underground parking') : st === 'off' ? L3('Atzīmēts · Pazemes stāvvietas šim objektam izslēgtas cilnē Objekts', 'Отмечено · подземные паркинги для этого объекта выключены во вкладке «Объект»', 'Marked · underground parking is off for this property in the Property tab') : L3('Atzīmēts kā autostāvvieta (virszemes — Pazemes stāvvietās nepievieno)', 'Отмечено как автостоянка (надземная — в подземные паркинги не добавляется)', 'Marked as parking (above ground — not added to Underground parking)');
+  return st === 'in' ? L3('Noņemts · Pazemes stāvvietās nemainīts — izslēdziet pakalpojumu cilnē Objekts', 'Снято · в подземных паркингах без изменений — выключите услугу во вкладке «Объект»', 'Unmarked · Underground parking unchanged — switch the service off in the Property tab') : L3('Noņemts', 'Снято', 'Unmarked');
 }
 function grupasTbl(G) {
   if (!G.length) return '';
-  return `<div class="bld"><h3>Citas telpu grupas</h3><div class="tw"><table class="tb"><thead><tr><th>Telpu grupa</th><th class="r">Platība, m²</th></tr></thead><tbody>${
-    G.map(g => `<tr><td><b style="display:block">${esc(g.nosaukums || 'Telpu grupa')}</b><small style="color:var(--ink3);font-weight:700">${esc([g.apz, g.lv].filter(Boolean).join(' · '))}</small>${(g.telpas_n || []).length ? `<small style="display:block;color:var(--ink3)">${esc(g.telpas_n.slice(0, 6).join(', '))}</small>` : ''}${parkBtn(g, false)}</td><td class="r">${g.m2 ? nf(g.m2) : '—'}</td></tr>`).join('')}</tbody></table></div></div>`;
+  return `<div class="bld"><h3>${L3('Citas telpu grupas', 'Другие группы помещений', 'Other premises groups')}</h3><div class="tw"><table class="tb"><thead><tr><th>${L3('Telpu grupa', 'Группа помещений', 'Premises group')}</th><th class="r">${L3('Platība, m²', 'Площадь, m²', 'Area, m²')}</th></tr></thead><tbody>${
+    G.map(g => `<tr><td><b style="display:block">${esc(g.nosaukums || L3('Telpu grupa', 'Группа помещений', 'Premises group'))}</b><small style="color:var(--ink3);font-weight:700">${esc([g.apz, g.lv].filter(Boolean).join(' · '))}</small>${(g.telpas_n || []).length ? `<small style="display:block;color:var(--ink3)">${esc(g.telpas_n.slice(0, 6).join(', '))}</small>` : ''}${parkBtn(g, false)}</td><td class="r">${g.m2 ? nf(g.m2) : '—'}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 function kadHash() {
   const m = location.hash.match(/^#kadastrs=([A-Za-z0-9_-]+)/); if (!m) return;
   history.replaceState(null, '', location.pathname + location.search);
-  let raw; try { raw = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return toast('Neizdevās nolasīt kadastra datus', 'err'); }
+  let raw; try { raw = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return toast(L3('Neizdevās nolasīt kadastra datus', 'Не удалось прочитать данные кадастра', 'Could not read cadastre data'), 'err'); }
   const L = (Array.isArray(raw) ? raw : [raw]).filter(Boolean); if (!L.length) return;
-  const go = async () => { if (!can('vaditajs')) return toast('Jums ir tikai skatīšanās tiesības', 'err');
+  const go = async () => { if (!can('vaditajs')) return toast(L3('Jums ir tikai skatīšanās tiesības', 'У вас права только на просмотр', 'You have view-only rights'), 'err');
     S.imp = { url: 'https://www.kadastrs.lv', title: '', anorm: '' };
     try {
       if (L.length > 1) {   // vairākas mājas uz viena zemes gabala → katra savā objektā
-        const items = []; for (const x of L) { const dati = kadFromBtn([x]); items.push(Object.assign({ name: x.adrese || x.buve || 'Būve' }, await call('kadParse', { dati }))); }
+        const items = []; for (const x of L) { const dati = kadFromBtn([x]); items.push(Object.assign({ name: x.adrese || x.buve || L3('Būve', 'Строение', 'Building') }, await call('kadParse', { dati }))); }
         S.impAll = kadFromBtn(L); return impMulti(items);
       }
       const dati = kadFromBtn(L); S.imp.title = dati.adrese; impPreview(await call('kadParse', { dati }));
@@ -1084,28 +1128,28 @@ window.SHX = { app: 'ml', external: true, a2hs: true,
   switchTab: function (t) { if (S.tab !== t || S.obj) { S.tab = t; S.obj = null; render(); scrollTo(0, 0); } },
   tours: {
     admin: [
-      {"title": "Sveiki!", "text": "Īsa pamācība par Mājas lietu — visi objekti vienuviet. Aizņems pusminūti."},
-      {"sel": "#q", "tab": "list", "title": "Meklēt", "text": "Meklējiet pēc adreses, vadītāja vai kadastra numura."},
-      {"sel": "#oF", "tab": "list", "title": "Filtri", "text": "Atlasiet pēc vadītāja, grupas, pakalpojuma vai pārvaldnieka. «Vairāk filtru» — stāvi, dzīvokļi, būvgads."},
-      {"sel": "#oNew", "tab": "list", "title": "Jauns objekts", "text": "Pievienojiet jaunu objektu. Tas parādīsies visās lietotnēs."},
-      {"sel": "#selT", "tab": "list", "title": "Vairākiem uzreiz", "text": "Atzīmējiet objektus un nomainiet vadītāju, pārvaldnieku vai pakalpojumus visiem uzreiz. Te arī apvieno mājas."},
-      {"sel": "#view .list .obj, #view .list", "tab": "list", "title": "Objekts", "text": "Uzspiediet objektu — cilnes Objekts, Kadastrs, Dokumenti un Vēsture."},
-      {"sel": "#btnHelp", "title": "Palīdzība", "text": "Šeit atkal atradīsiet pamācību un pievienošanu sākuma ekrānam. Veiksmīgu darbu!"}
+      {"title": ["Sveiki!", "Здравствуйте!", "Hello!"], "text": ["Īsa pamācība par Mājas lietu — visi objekti vienuviet. Aizņems pusminūti.", "Короткая инструкция по «Делу дома» — все объекты в одном месте. Займёт полминуты.", "A short guide to the Building file — all properties in one place. Takes half a minute."]},
+      {"sel": "#q", "tab": "list", "title": ["Meklēt", "Поиск", "Search"], "text": ["Meklējiet pēc adreses, vadītāja vai kadastra numura.", "Ищите по адресу, руководителю или кадастровому номеру.", "Search by address, supervisor or cadastre number."]},
+      {"sel": "#oF", "tab": "list", "title": ["Filtri", "Фильтры", "Filters"], "text": ["Atlasiet pēc vadītāja, grupas, pakalpojuma vai pārvaldnieka. «Vairāk filtru» — stāvi, dzīvokļi, būvgads.", "Отбирайте по руководителю, группе, услуге или управляющему. «Больше фильтров» — этажи, квартиры, год постройки.", "Filter by supervisor, group, service or property manager. «More filters» — floors, apartments, year built."]},
+      {"sel": "#oNew", "tab": "list", "title": ["Jauns objekts", "Новый объект", "New property"], "text": ["Pievienojiet jaunu objektu. Tas parādīsies visās lietotnēs.", "Добавьте новый объект. Он появится во всех приложениях.", "Add a new property. It will appear in all apps."]},
+      {"sel": "#selT", "tab": "list", "title": ["Vairākiem uzreiz", "Сразу для нескольких", "Several at once"], "text": ["Atzīmējiet objektus un nomainiet vadītāju, pārvaldnieku vai pakalpojumus visiem uzreiz. Te arī apvieno mājas.", "Отметьте объекты и смените руководителя, управляющего или услуги сразу для всех. Здесь же объединяют дома.", "Select properties and change the supervisor, property manager or services for all at once. Houses are combined here too."]},
+      {"sel": "#view .list .obj, #view .list", "tab": "list", "title": ["Objekts", "Объект", "Property"], "text": ["Uzspiediet objektu — cilnes Objekts, Kadastrs, Dokumenti un Vēsture.", "Нажмите на объект — вкладки Объект, Кадастр, Документы и История.", "Tap a property — tabs Property, Cadastre, Documents and History."]},
+      {"sel": "#btnHelp", "title": ["Palīdzība", "Помощь", "Help"], "text": ["Šeit atkal atradīsiet pamācību un pievienošanu sākuma ekrānam. Veiksmīgu darbu!", "Здесь снова найдёте инструкцию и добавление на главный экран. Удачной работы!", "Here you will find the guide again and adding to the home screen. Have a good day at work!"]}
     ],
     vaditajs: [
-      {"title": "Sveiki!", "text": "Īsa pamācība par Mājas lietu — visi objekti vienuviet. Aizņems pusminūti."},
-      {"sel": "#q", "tab": "list", "title": "Meklēt", "text": "Meklējiet pēc adreses, vadītāja vai kadastra numura."},
-      {"sel": "#oF", "tab": "list", "title": "Filtri", "text": "Atlasiet pēc vadītāja, grupas, pakalpojuma vai pārvaldnieka. «Vairāk filtru» — stāvi, dzīvokļi, būvgads."},
-      {"sel": "#view .list .obj, #view .list", "tab": "list", "title": "Objekts", "text": "Uzspiediet objektu — cilnes Objekts, Kadastrs, Dokumenti un Vēsture."},
-      {"sel": "#btnImp", "title": "No kadastra", "text": "Ielīmējiet datus no kadastrs.lv — ēkas dati saglabāsies objektā."},
-      {"sel": "#btnHelp", "title": "Palīdzība", "text": "Šeit atkal atradīsiet pamācību un pievienošanu sākuma ekrānam. Veiksmīgu darbu!"}
+      {"title": ["Sveiki!", "Здравствуйте!", "Hello!"], "text": ["Īsa pamācība par Mājas lietu — visi objekti vienuviet. Aizņems pusminūti.", "Короткая инструкция по «Делу дома» — все объекты в одном месте. Займёт полминуты.", "A short guide to the Building file — all properties in one place. Takes half a minute."]},
+      {"sel": "#q", "tab": "list", "title": ["Meklēt", "Поиск", "Search"], "text": ["Meklējiet pēc adreses, vadītāja vai kadastra numura.", "Ищите по адресу, руководителю или кадастровому номеру.", "Search by address, supervisor or cadastre number."]},
+      {"sel": "#oF", "tab": "list", "title": ["Filtri", "Фильтры", "Filters"], "text": ["Atlasiet pēc vadītāja, grupas, pakalpojuma vai pārvaldnieka. «Vairāk filtru» — stāvi, dzīvokļi, būvgads.", "Отбирайте по руководителю, группе, услуге или управляющему. «Больше фильтров» — этажи, квартиры, год постройки.", "Filter by supervisor, group, service or property manager. «More filters» — floors, apartments, year built."]},
+      {"sel": "#view .list .obj, #view .list", "tab": "list", "title": ["Objekts", "Объект", "Property"], "text": ["Uzspiediet objektu — cilnes Objekts, Kadastrs, Dokumenti un Vēsture.", "Нажмите на объект — вкладки Объект, Кадастр, Документы и История.", "Tap a property — tabs Property, Cadastre, Documents and History."]},
+      {"sel": "#btnImp", "title": ["No kadastra", "Из кадастра", "From cadastre"], "text": ["Ielīmējiet datus no kadastrs.lv — ēkas dati saglabāsies objektā.", "Вставьте данные с kadastrs.lv — данные здания сохранятся в объекте.", "Paste data from kadastrs.lv — the building data will be saved to the property."]},
+      {"sel": "#btnHelp", "title": ["Palīdzība", "Помощь", "Help"], "text": ["Šeit atkal atradīsiet pamācību un pievienošanu sākuma ekrānam. Veiksmīgu darbu!", "Здесь снова найдёте инструкцию и добавление на главный экран. Удачной работы!", "Here you will find the guide again and adding to the home screen. Have a good day at work!"]}
     ],
     skatitajs: [
-      {"title": "Sveiki!", "text": "Īsa pamācība par Mājas lietu — visi objekti vienuviet. Aizņems pusminūti."},
-      {"sel": "#q", "tab": "list", "title": "Meklēt", "text": "Meklējiet pēc adreses, vadītāja vai kadastra numura."},
-      {"sel": "#oF", "tab": "list", "title": "Filtri", "text": "Atlasiet pēc vadītāja, grupas, pakalpojuma vai pārvaldnieka. «Vairāk filtru» — stāvi, dzīvokļi, būvgads."},
-      {"sel": "#view .list .obj, #view .list", "tab": "list", "title": "Objekts", "text": "Uzspiediet objektu — cilnes Objekts, Kadastrs, Dokumenti un Vēsture."},
-      {"sel": "#btnHelp", "title": "Palīdzība", "text": "Šeit atkal atradīsiet pamācību un pievienošanu sākuma ekrānam. Veiksmīgu darbu!"}
+      {"title": ["Sveiki!", "Здравствуйте!", "Hello!"], "text": ["Īsa pamācība par Mājas lietu — visi objekti vienuviet. Aizņems pusminūti.", "Короткая инструкция по «Делу дома» — все объекты в одном месте. Займёт полминуты.", "A short guide to the Building file — all properties in one place. Takes half a minute."]},
+      {"sel": "#q", "tab": "list", "title": ["Meklēt", "Поиск", "Search"], "text": ["Meklējiet pēc adreses, vadītāja vai kadastra numura.", "Ищите по адресу, руководителю или кадастровому номеру.", "Search by address, supervisor or cadastre number."]},
+      {"sel": "#oF", "tab": "list", "title": ["Filtri", "Фильтры", "Filters"], "text": ["Atlasiet pēc vadītāja, grupas, pakalpojuma vai pārvaldnieka. «Vairāk filtru» — stāvi, dzīvokļi, būvgads.", "Отбирайте по руководителю, группе, услуге или управляющему. «Больше фильтров» — этажи, квартиры, год постройки.", "Filter by supervisor, group, service or property manager. «More filters» — floors, apartments, year built."]},
+      {"sel": "#view .list .obj, #view .list", "tab": "list", "title": ["Objekts", "Объект", "Property"], "text": ["Uzspiediet objektu — cilnes Objekts, Kadastrs, Dokumenti un Vēsture.", "Нажмите на объект — вкладки Объект, Кадастр, Документы и История.", "Tap a property — tabs Property, Cadastre, Documents and History."]},
+      {"sel": "#btnHelp", "title": ["Palīdzība", "Помощь", "Help"], "text": ["Šeit atkal atradīsiet pamācību un pievienošanu sākuma ekrānam. Veiksmīgu darbu!", "Здесь снова найдёте инструкцию и добавление на главный экран. Удачной работы!", "Here you will find the guide again and adding to the home screen. Have a good day at work!"]}
     ]
   }
 };
