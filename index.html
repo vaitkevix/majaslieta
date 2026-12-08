@@ -2,7 +2,7 @@
 <html lang="lv" data-sh="ml">
 <head>
 <meta charset="utf-8">
-<script>/*SH viena saite: lietotne strādā tikai portālā vaitkevix.cloud/sh. © VAITKEVIX, SIA*/(function(){try{if(window.top!==window)return}catch(e){return}if(/^(localhost|127\.|sh\.test)/.test(location.hostname)||location.protocol==='file:')return;var h=location.hash.slice(1);location.replace('https://vaitkevix.cloud/sh/#ml'+(h?'/'+h:''))})()</script>
+<script>/*SH viena saite: lietotne strādā tikai portālā vaitkevix.cloud/sh. © VAITKEVIX*/(function(){try{if(window.top!==window)return}catch(e){return}if(/^(localhost|127\.|sh\.test)/.test(location.hostname)||location.protocol==='file:')return;var h=location.hash.slice(1);location.replace('https://vaitkevix.cloud/sh/#ml'+(h?'/'+h:''))})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f1f4f2">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('sh_theme')==='dark'?'dark':'light'}catch(e){}</script>
@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<!-- SH | Mājas lieta — kadastra dati (no kadastrs.lv ar Safari pogu), dokumenti un visu lietotņu darbu vēsture vienuviet. © VAITKEVIX, SIA -->
+<!-- SH | Mājas lieta — kadastra dati (no kadastrs.lv ar Safari pogu), dokumenti un visu lietotņu darbu vēsture vienuviet. © VAITKEVIX -->
 <style>
 :root{--r-base:14px;--r-xs:calc(var(--r-base)*.5);--r-sm:calc(var(--r-base)*.72);--r-md:var(--r-base);--r-lg:calc(var(--r-base)*1.43);--r-xl:calc(var(--r-base)*2);--r-pill:999px}/*SH rādiusi: maini --r-base*/
 
@@ -147,7 +147,7 @@ button,.chip,.tab{-webkit-user-select:none;user-select:none;touch-action:manipul
     <input id="gPin" type="password" inputmode="text" autocomplete="current-password" placeholder="PIN" aria-label="PIN">
     <div class="err" id="gErr"></div>
     <button class="pill dk big" style="width:100%" type="submit">Ienākt</button>
-    <p class="copy">© VAITKEVIX, SIA</p>
+    <p class="copy">© VAITKEVIX</p>
   </form>
 </section>
 
@@ -160,7 +160,7 @@ button,.chip,.tab{-webkit-user-select:none;user-select:none;touch-action:manipul
     <button class="ib" id="btnRefresh" aria-label="Atjaunot"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
   </header>
   <div id="view"></div>
-  <p class="copy">© VAITKEVIX, SIA</p>
+  <p class="copy">© VAITKEVIX</p>
 </main>
 <nav class="tabs" id="tabs" hidden>
   <button data-tab="list" class="on">Objekti</button>
@@ -719,7 +719,7 @@ function paneKont() {
   if ($('mjC')) $('mjC').onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(majaUrl(M.token)) : Promise.reject()).then(() => toast('Saite nokopēta')).catch(() => { $('mjU').select(); toast('Iezīmēta — kopējiet'); });
   if ($('mjO')) $('mjO').onclick = () => window.open(majaUrl(M.token), '_blank', 'noopener');
   if ($('mjQ')) $('mjQ').onclick = async () => { const w = window.open('', '_blank'); if (!await qrLib()) { if (w) w.close(); return toast('QR modulis neielādējās', 'err'); }
-    const a = R.obj.adrese, html = `<!doctype html><html lang="lv"><head><meta charset="utf-8"><title>${esc(a)} — mājas darbi</title><style>body{font-family:system-ui,sans-serif;text-align:center;padding:30px;color:#17201c}h1{font-size:30px;margin:0 0 6px}p{font-size:18px;margin:6px 0}.q{width:300px;margin:24px auto}.q svg{width:100%;height:auto}small{color:#555}</style></head><body><div style="font-weight:800;letter-spacing:.08em;color:#0f6b5c">SELECTUM HOME</div><h1>${esc(a)}</h1><p><b>Plānotie darbi jūsu mājā</b> — pļaušana, logi, dārzs, stāvvietas, brīdinājumi</p><p>Планируемые работы в вашем доме</p><div class="q">${qrSvg(majaUrl(M.token))}</div><small>${esc(majaUrl(M.token))}</small><p style="margin-top:30px"><small>© VAITKEVIX, SIA</small></p><script>setTimeout(function(){print()},300)<\/script></body></html>`;
+    const a = R.obj.adrese, html = `<!doctype html><html lang="lv"><head><meta charset="utf-8"><title>${esc(a)} — mājas darbi</title><style>body{font-family:system-ui,sans-serif;text-align:center;padding:30px;color:#17201c}h1{font-size:30px;margin:0 0 6px}p{font-size:18px;margin:6px 0}.q{width:300px;margin:24px auto}.q svg{width:100%;height:auto}small{color:#555}</style></head><body><div style="font-weight:800;letter-spacing:.08em;color:#0f6b5c">SELECTUM HOME</div><h1>${esc(a)}</h1><p><b>Plānotie darbi jūsu mājā</b> — pļaušana, logi, dārzs, stāvvietas, brīdinājumi</p><p>Планируемые работы в вашем доме</p><div class="q">${qrSvg(majaUrl(M.token))}</div><small>${esc(majaUrl(M.token))}</small><p style="margin-top:30px"><small>© VAITKEVIX</small></p><script>setTimeout(function(){print()},300)<\/script></body></html>`;
     if (w) { w.document.write(html); w.document.close(); } };
   if ($('mjS')) $('mjS').onclick = async () => { const tx = $('mjT').value.trim(); if (tx.length < 3) return toast('Ierakstiet tekstu', 'err');
     try { await call('majaNoticeSave', { anorm: R.obj.anorm, teksts: tx, no: $('mjNo').value, lidz: $('mjLi').value }); await reload(); toast('Brīdinājums pievienots'); } catch (e) { toast(e.message, 'err'); } };
@@ -1077,7 +1077,7 @@ if (S.pin) load().catch(e => showGate(e.code === 'auth' ? e.message : e.message)
 <style>/* «?» poga galvenē: šaurā telefonā mazāka atstarpe */@media(max-width:420px){.top{gap:8px}}
 /* palīga izvēlne lieto lietotnes krāsas (arī tumšajā režīmā) */.shx-sheet{--surface-solid:var(--surf);--line:var(--surf2);--ink-2:var(--ink2);--ink-3:var(--ink3)}</style>
 <script>
-/* SH palīgs (sh-addon.js): izvēlne «?», pamācība pa lomām, pievienot sākuma ekrānam. Ieeja — lietotnes pašas (portāla sesija / PIN). © VAITKEVIX, SIA */
+/* SH palīgs (sh-addon.js): izvēlne «?», pamācība pa lomām, pievienot sākuma ekrānam. Ieeja — lietotnes pašas (portāla sesija / PIN). © VAITKEVIX */
 window.SHX = { app: 'ml', external: true, a2hs: true,
   getUser: function () { return S.D && S.D.me ? { name: S.D.me.name, kind: S.D.me.role } : null; },
   homeTab: function () { return 'list'; },
