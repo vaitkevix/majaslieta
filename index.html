@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <script src="https://vaitkevix.cloud/sh/ui/sh-i18n.js?v=1"></script>
+<script src="https://vaitkevix.cloud/sh/api/kad.js?v=2"></script><!-- kadastra skaitļi (uzkopjamā platība) — tā pati funkcija kā Workerī -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://vaitkevix.cloud/sh/ui/sh-ui.css?v=2">
@@ -424,27 +425,13 @@ function bStats(o) {
     if (y.dz != null) r.dz = (r.dz || 0) + y.dz; if (y.m2 != null) r.m2 = (r.m2 || 0) + y.m2; if (y.gads) r.gads = r.gads ? Math.min(r.gads, y.gads) : y.gads; });
   return r;
 }
-/* Kadastrs un platības no kadastra datiem (vienai mājai) */
-function kadStats(d, ip) {
-  d = d || {}; const B = Array.isArray(d.buves) ? d.buves : [], T = Array.isArray(d.telpas) ? d.telpas : parseTelpas(d.citi && d.citi['Koplietošanas telpas']), G = Array.isArray(d.grupas) ? d.grupas : [], C = d.citi || {};
-  const st = Math.max(0, ...B.map(b => +b.virszemes_stavi || 0)), dz = B.reduce((a, b) => a + (+b.dzivokli || 0), 0), gads = B.map(b => +b.ekspluatacijas_gads || 0).filter(Boolean).sort()[0] || 0;
-  const cnt = (re) => T.filter(t => re.test(t.nosaukums)).reduce((a, t) => a + (+t.skaits || 1), 0);
-  const park = T.filter(t => isPark(t.nosaukums)), sm = (L) => L.reduce((a, t) => a + (+t.m2 || 0), 0);
-  const kap0 = T.filter(t => /^(kāpņu telpa|kāpnes)$/i.test(t.nosaukums) && (t.zona || 'Virszeme') === 'Virszeme').reduce((a, t) => a + (+t.skaits || 1), 0);
-  const koplC = (+C['Koplietošanas iekštelpas, m²'] || 0) + (+C['Koplietošanas ārtelpas, m²'] || 0);
-  return { apz: d.kadastra_nr || (B[0] && B[0].apzimejums) || '', gads, st, dz,
-    /* Uzkopjamā = VISAS koplietošanas telpas no kadastra (pagrabi, bēniņi, stāvvietas, ārtelpas — nekas netiek atņemts; lietotāja lēmums 2026-12-08) */
-    uzk: (sm(T) + G.filter(gPark).reduce((a, g) => a + (+g.m2 || 0), 0)) || koplC,
-    kopl: koplC || (sm(T) + G.filter(gPark).reduce((a, g) => a + (+g.m2 || 0), 0)),
-    kap: (ip && +ip.kapnu) || (kap0 && st ? Math.max(1, Math.round(kap0 / st)) : 0), balk: cnt(/balkon|lodž/i), ter: cnt(/teras/i),
-    nov: park.reduce((a, t) => a + (+t.skaits || 1), 0) + G.filter(gPark).length + cnt(/novietn/i) - park.filter(t => /novietn/i.test(t.nosaukums)).reduce((a, t) => a + (+t.skaits || 1), 0),
-    zeme: +(d.zeme && d.zeme.platiba_m2) || 0 };
-}
+/* Kadastrs un platības no kadastra datiem — VIENA funkcija visur: Worker kadstats.js (/sh/api/kad.js → window.SHKAD; tā pati Budžetam, Logiem, Stāvvietām).
+ * Uzkopjamā = VISAS koplietošanas telpas no kadastra (pagrabi, bēniņi, stāvvietas, ārtelpas — nekas netiek atņemts; lietotāja lēmums 2026-12-08) */
+const SHK = window.SHKAD || { stats: () => ({}), sum: () => ({}), isPark: () => false, gPark: () => false, parseTelpas: () => [] };
+const kadStats = (d, ip) => SHK.stats(d, ip);
 function objStats(R) {
   if (!R.parts) return kadStats(R.kad && R.kad.dati, R.info && R.info.ip);
-  const t = { apz: '', gads: 0, st: 0, dz: 0, uzk: 0, kopl: 0, kap: 0, balk: 0, ter: 0, nov: 0, zeme: 0 };
-  R.parts.forEach(x => { if (!x.kad) return; const s = kadStats(x.kad); ['dz', 'uzk', 'kopl', 'kap', 'balk', 'ter', 'nov', 'zeme'].forEach(k => t[k] += s[k] || 0); t.st = Math.max(t.st, s.st); if (s.gads) t.gads = t.gads ? Math.min(t.gads, s.gads) : s.gads; });
-  return t;
+  return SHK.sum(R.parts.filter(x => x.kad).map(x => kadStats(x.kad)));
 }
 
 /* ---------- 17.1 Objekti ---------- */
@@ -1136,7 +1123,7 @@ function kadHtml(d) {
   return `<div class="kv">${top || '<div><span>' + L3('Dati', 'Данные', 'Data') + '</span><b>—</b></div>'}</div>${B}${C ? `<div class="bld"><h3>${L3('Citi dati', 'Другие данные', 'Other data')}</h3><div class="kv">${C}</div></div>` : ''}${parkHtml(GP, TP)}${telpasTbl(T)}${grupasTbl(G)}`;
 }
 /* Autostāvvietas: telpu grupas / telpas, kas kadastrā ir stāvvietas, garāžas, brauktuves (lietošanas veids 1242, 1241…) */
-const isPark = (x) => /auto\s*st[āa]v|st[āa]vviet|garā[žz]|garaz|auto\s*novietn|transportlīdzekļ|brauktuv|\b124[12]\b/i.test(String(x || ''));   // «ratiņu novietne» NAV stāvvieta
+const isPark = (x) => SHK.isPark(x);   // «ratiņu novietne» NAV stāvvieta (kopīgā kadstats.js)
 function parkHtml(G, T) {
   if (!G.length && !T.length) return '';
   const r1 = (x) => Math.round(x * 10) / 10, sum = (L) => L.reduce((a, t) => a + (+t.m2 || 0), 0);
@@ -1586,11 +1573,7 @@ function kadFromBtn(k) {
 }
 const cap = (x) => x ? x.charAt(0).toUpperCase() + x.slice(1) : x;
 /* Vecie saglabātie dati: «Kāpnes 396.2 m² (×31); …» → [{nosaukums, m2, skaits}] */
-function parseTelpas(str) {
-  const o = {}; String(str || '').split(';').forEach(x => { const m = x.trim().match(/^(.+?)\s+([\d.,]+)\s*m²(?:\s*\(×(\d+)\))?$/); if (!m) return;
-    const k = m[1].trim().toLowerCase(), e = o[k] || (o[k] = { nosaukums: cap(m[1].trim()), m2: 0, skaits: 0 }); e.m2 += parseFloat(m[2].replace(',', '.')) || 0; e.skaits += +m[3] || 1; });
-  return Object.values(o).map(t => Object.assign(t, { m2: Math.round(t.m2 * 10) / 10 })).sort((a, b) => b.m2 - a.m2);
-}
+const parseTelpas = (str) => SHK.parseTelpas(str);   // «Kāpnes 396.2 m² (×31); …» → [{nosaukums, m2, skaits}] (kopīgā kadstats.js)
 const ZONAS = ['Virszeme', 'Pagrabs', 'Bēniņi / jumts'];   // vērtības (salīdzina) — rāda caur VT()
 function telpasTbl(T) {
   if (!T.length) return '';
@@ -1606,7 +1589,7 @@ function telpasTbl1(T, title) {
 }
 /* Telpu grupa ir autostāvvieta: nosaukums/veids, telpas grupā (no pogas) vai atzīmēts ar roku (park true/false) */
 /* Tā pati loģika kā Worker majaslieta.js gPark / parkingM2 (virszemes/ārtelpas stāvvietas nav pazemes) */
-const gPark = (g) => g.park === true || (g.park !== false && (isPark(g.nosaukums + ' ' + g.lv) || (Array.isArray(g.telpas_n) && g.telpas_n.some(isPark))));
+const gPark = (g) => SHK.gPark(g);
 const overGround = (x) => /virszem|ārtelp/i.test(String(x || ''));
 const parkBtn = (g, on) => S.kadEdit && g._i != null ? `<button class="pk ${on ? 'on' : ''}" data-park="${g._i}" title="${on ? L3('Noņemt atzīmi — nav autostāvvieta', 'Снять отметку — не автостоянка', 'Unmark — not parking') : L3('Atzīmēt kā autostāvvietu', 'Отметить как автостоянку', 'Mark as parking')}">${L3('Autostāvvieta', 'Автостоянка', 'Parking')}</button>` : '';
 /* Godīgs paziņojums: kas notika ar Pazemes stāvvietām */
