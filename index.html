@@ -305,11 +305,11 @@ async function openObj(a) {
 function renderObj() {
   const R = S.obj, o = R.obj;
   $('view').innerHTML = `<button class="back" id="back">‹ Visi objekti</button><h1 class="pt">${esc(o.adrese)}</h1>
-    <div class="seg" id="otab">${[['info', 'Objekts'], ['kont', 'Kontakti'], ['req', 'Pieteikumi' + (((S.D && S.D.reqN) || {})[o.anorm] ? ' · ' + S.D.reqN[o.anorm] : '')], ['iek', 'Iekārtas' + ((R.iek || []).some(i => !i.nakama || i.nakama <= addD(30)) ? ' !' : '')], ['sk', 'Skaitītāji'], ['kad', 'Kadastrs'], ['doc', 'Dokumenti' + (R.docs.length ? ' · ' + R.docs.length : '')], ['hist', 'Vēsture']].map(([k, l]) => `<button data-o="${k}" class="${S.otab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="seg" id="otab">${[['info', 'Objekts'], ['kad', 'Kadastrs'], ['doc', 'Dokumenti' + (R.docs.length ? ' · ' + R.docs.length : '')], ['hist', 'Vēsture']].map(([k, l]) => `<button data-o="${k}" class="${S.otab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <div id="opane"></div>`;
   $('back').onclick = () => { S.obj = null; render(); };
   $('otab').onclick = (e) => { const b = e.target.closest('[data-o]'); if (b) { S.otab = b.dataset.o; renderObj(); } };
-  ({ info: paneInfo, kont: paneKont, req: paneReq, iek: paneIek, sk: paneSk, kad: paneKad, doc: paneDoc, hist: paneHist })[S.otab]();
+  const PN = { info: paneInfo, kad: paneKad, doc: paneDoc, hist: paneHist }; if (!PN[S.otab]) S.otab = 'info'; PN[S.otab]();
 }
 
 /* ---------- Objekts: pamatdati un objekta kartīte (agrāk portāla Administrēšana → Objekti) ---------- */
@@ -334,7 +334,6 @@ async function paneInfo() {
   const d = R.info;
   if (!can('admin')) {   // skatīšanās
     p.innerHTML = `<div class="card"><div class="kv">${[['Adrese', o.adrese], ['Grupa', o.grupa], ['Darbu vadītājs', o.vaditajs], ['Pārvaldnieks', d.parv], ['Klients', d.klients]].filter(x => x[1]).map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}
-      ${[['stavi', 'Stāvi'], ['kapnu', 'Kāpņu telpas'], ['lifti', 'Lifti'], ['dzivokli', 'Dzīvokļi']].filter(([k]) => d.ip[k] != null).map(([k, l]) => `<div><span>${l}</span><b>${esc(d.ip[k])}</b></div>`).join('')}
       ${d.dl.kods ? `<div><span>Darba laika SMS kods</span><b>${esc(d.dl.kods)}</b></div>` : ''}</div>
       ${o.piekluve ? (R.parts ? (() => { const sp = pkSplit(o.piekluve, R.parts); return `<div class="oh">Piekļuve</div>${sp.kop ? `<div class="note" style="white-space:pre-wrap">${esc(sp.kop)}</div>` : ''}${sp.houses.filter(h => h.t).map(h => `<div class="note" style="white-space:pre-wrap;margin-top:6px"><b>${esc(h.lab)}</b><br>${esc(h.t)}</div>`).join('')}`; })() : `<div class="oh">Piekļuve</div><div class="note" style="white-space:pre-wrap">${esc(o.piekluve)}</div>`) : ''}
       <div class="oh">Pakalpojumi</div><div class="chips">${Object.keys(d.svcNames).filter(k => d.svc[k]).map(k => chipL(esc(d.svcNames[k]), 'ok')).join('') || chipL('nav atzīmētu')}</div>
@@ -349,7 +348,7 @@ async function paneInfo() {
     <select class="osl" aria-label="Slodze"><option value="">slodze</option>${AMS.map(x => `<option ${a.slodze === x ? 'selected' : ''}>${x}</option>`).join('')}</select><button type="button" class="odel" aria-label="Noņemt">×</button></div>`;
   const readAlgas = () => { algas = [...p.querySelectorAll('#oAlg .oarow')].map(r => ({ amats: r.querySelector('.oam').value.trim(), alga: r.querySelector('.oal').value.trim(), slodze: r.querySelector('.osl').value })).filter(a => a.amats || a.alga); };
   const drawAlg = () => { $('oAlg').innerHTML = (algas.length ? algas : [{}]).map(algRow).join(''); };
-  const PC = R.parts, SP = PC ? pkSplit(o.piekluve, PC) : null, PS = PC ? partSum(PC) : null;
+  const PC = R.parts, SP = PC ? pkSplit(o.piekluve, PC) : null;
   p.innerHTML = `<div class="card">
     ${PC ? `<div class="card clay" style="margin:0 0 14px;padding:14px 16px"><b style="font-size:16px">Apvienots objekts · ${PC.length} ${PC.length === 1 ? 'māja' : 'mājas'}</b>
       <p class="hint" style="margin:4px 0 10px">Viens līgums, grafiki un darbi visām mājām kopā. Piekļuve un kadastrs — katrai mājai atsevišķi.</p>
@@ -369,8 +368,6 @@ async function paneInfo() {
     <div class="oh">Pakalpojumi šajā objektā</div>
     <div class="chips" id="oSvc">${Object.keys(d.svcNames).map(k => `<label class="ochk"><input type="checkbox" data-svc="${k}" ${d.svc[k] ? 'checked' : ''}>${esc(d.svcNames[k])}</label>`).join('')}</div>
     <p class="hint" style="margin-top:6px">Objekts redzams tikai tajās lietotnēs, kuru pakalpojums atzīmēts.${d.apjoms.zale_m2 ? ' Zāliens: ' + nf(d.apjoms.zale_m2) + ' m².' : ''}${d.apjoms.logi ? ' Logi: ' + nf(d.apjoms.logi) + '.' : ''}</p>
-    <div class="oh">Ēkas dati${PC ? ' · visas mājas kopā' : ''}</div>${PC && PS.majas ? `<p class="hint" style="margin:-4px 0 8px">Kadastrā (${PS.majas} no ${PC.length} mājām): ${nf(PS.dz)} dzīvokļi${PS.platiba ? ', ' + nf(Math.round(PS.platiba)) + ' m²' : ''}.</p>` : ''}
-    <div class="oip">${[['stavi', 'Stāvi'], ['kapnu', 'Kāpņu telpas'], ['lifti', 'Lifti'], ['dzivokli', 'Dzīvokļi']].map(([k, l]) => `<label><span>${l}</span><input type="number" min="0" inputmode="numeric" data-ip="${k}" value="${d.ip[k] != null ? esc(d.ip[k]) : ''}"></label>`).join('')}</div>
     <div class="oh">Darba laiks</div>
     ${d.dl.apv ? `<div class="f"><label for="oKods">SMS kods</label><input id="oKods" value="${esc(d.dl.apv.kods)}" disabled data-apv="1"></div>
       <p class="hint" style="margin:-4px 0 10px">Kods no apvienotā objekta <button type="button" class="pill" data-popen="${esc(d.dl.apv.anorm)}" style="min-height:30px;padding:0 12px">${esc(d.dl.apv.adrese)} ›</button> — mainiet to tur.</p>`
@@ -396,10 +393,9 @@ async function paneInfo() {
     readAlgas();
     const svc = Object.fromEntries([...p.querySelectorAll('[data-svc]')].map(x => [x.dataset.svc, x.checked])), off = Object.keys(svc).filter(k => d.svc[k] && !svc[k]);
     if (off.length && !confirm('Noņemt: ' + off.map(k => d.svcNames[k]).join(', ') + '? Objekts pazudīs no šīm lietotnēm, un grafiks tiks apturēts (vēsture paliek).')) return;
-    const ip = Object.fromEntries([...p.querySelectorAll('[data-ip]')].map(x => [x.dataset.ip, x.value]));
     const b = $('oSave'); busy(b, 'Saglabā…');
     try {
-      const info = () => call('objInfoSave', { adrese: n.adrese, algas, piezimes: $('oNote').value, svc, ip, parv: $('oParv').value, dl: { kods: $('oKods').value.trim(), vajag_uzk: $('oUzk').checked, vajag_set: $('oSet').checked } });
+      const info = () => call('objInfoSave', { adrese: n.adrese, algas, piezimes: $('oNote').value, svc, parv: $('oParv').value, dl: { kods: $('oKods').value.trim(), vajag_uzk: $('oUzk').checked, vajag_set: $('oSet').checked } });
       if (akeyN(n.adrese) !== o.anorm) {   // pārdēvēšana: vispirms adrese (visas saites pāriet uz jauno), tad kartīte ar jauno adresi
         if (!confirm('Mainīt adresi «' + o.adrese + '» → «' + n.adrese + '»? Darbi, grafiki, kadastrs un dokumenti pāries uz jauno adresi.')) { unbusy(b); return; }
         await call('objSave', { old: o.anorm, obj: n }); await info();
