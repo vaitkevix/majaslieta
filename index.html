@@ -324,7 +324,7 @@ async function load() {
 function render() {
   $('tabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
   if (S.obj) return renderObj();
-  if (S.tab === 'poga') { renderPoga(); $('view').insertAdjacentHTML('afterbegin', uBack('pBack', L3('Visi objekti', 'Все объекты', 'All properties'))); $('pBack').onclick = () => { S.tab = 'list'; render(); }; return; }
+  if (S.tab === 'poga') { renderPoga(); $('view').insertAdjacentHTML('afterbegin', uBack('pBack', L3('Visi objekti', 'Все объекты', 'All properties'))); $('pBack').onclick = () => { if (history.state && history.state.ml && history.state.ml.poga) return history.back(); S.tab = 'list'; render(); }; if (!(history.state && history.state.ml && history.state.ml.poga)) try { history.pushState({ ml: { poga: 1 } }, ''); } catch (e) {} return; }
   renderList();
 }
 
@@ -491,8 +491,25 @@ const histDone = (R) => (R.hist || []).filter(h => !h.plan && String(h.datums ||
 const hLine = (h) => esc(h.name || appN(h.app)) + (h.teksts ? ' · ' + esc(h.teksts) : h.statuss && !h.plan && h.statuss !== 'plan' ? ' · ' + esc(h.statuss) : '');
 function renderObj() {
   const V = { home: ovHome, kad: ovKad, kadAll: ovKadAll, pers: ovPers, hist: ovHist, doc: ovDoc, edit: ovEdit }; if (!V[S.ov]) S.ov = 'home';
-  V[S.ov](); const b = $('back'); if (b) b.onclick = () => { if (S.ov === 'home') { S.obj = null; render(); } else goOv(S.ov === 'kadAll' ? 'kad' : 'home'); };
+  V[S.ov](); const b = $('back'); if (b) b.onclick = () => { if (history.state && history.state.ml) return history.back(); if (S.ov === 'home') { S.obj = null; render(); } else goOv(S.ov === 'kadAll' ? 'kad' : 'home'); };
+  navSync();
 }
+/* Telefona / pārlūka «Atpakaļ»: katrs objekta ekrāns = vēstures ieraksts { ml: { a, ov } }. Saraksts = ieraksts bez ml (kā līdz šim).
+   Portāla rāmī ieraksti krājas kopīgajā vēsturē — «Atpakaļ» vispirms atgriež lietotnes ekrānus, tad portāla navigāciju. */
+function navSync() {
+  if (S.navPop || !S.obj) return;
+  const st = history.state && history.state.ml, cur = { a: S.obj.obj.anorm, ov: S.ov };
+  try { if (st && st.a === cur.a && st.ov === cur.ov) return;
+    if (st && st.a === cur.a && cur.ov === 'home' && st.ov !== 'home') history.replaceState({ ml: cur }, ''); else history.pushState({ ml: cur }, ''); } catch (e) {}
+}
+addEventListener('popstate', (e) => {
+  const m = e.state && e.state.ml; closeSheet();
+  if (!m || !S.D) { if (S.obj || S.tab === 'poga') { S.obj = null; S.tab = 'list'; render(); } return; }
+  if (m.poga) { S.obj = null; S.tab = 'poga'; render(); scrollTo(0, 0); return; }
+  if (S.obj && S.obj.obj.anorm === m.a) { if (S.ov === m.ov) { history.back(); return; } S.navPop = true; S.ov = m.ov; renderObj(); S.navPop = false; scrollTo(0, 0); return; }
+  if (!S.D.objects.some(o => o.anorm === m.a)) { S.obj = null; S.tab = 'list'; render(); return; }
+  S.navPop = true; openObj(m.a, m.ov).finally(() => { S.navPop = false; });
+});
 const subHead = (t, sub) => `${uBack('back', S.obj.obj.adrese)}<div><h1 class="u-h1">${t}</h1>${sub ? `<p class="u-sub">${sub}</p>` : ''}</div>`;
 function persData(R) {
   const d = R.info || {}, A = d.algas || [], P = [], seen = new Set();
