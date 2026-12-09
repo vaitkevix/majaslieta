@@ -540,9 +540,9 @@ addEventListener('popstate', (e) => {
 const subHead = (t, sub) => `${uBack('back', S.obj.obj.adrese)}<div><h1 class="u-h1">${t}</h1>${sub ? `<p class="u-sub">${sub}</p>` : ''}</div>`;
 function persData(R) {
   const d = R.info || {}, A = d.algas || [], P = [], seen = new Set();
-  const alg = (am) => { const k = nmV(am); return A.find(a => nmV(a.amats) === k) || A.find(a => k && (nmV(a.amats).startsWith(k.slice(0, 5)))) || null; };
+  const nA = (x) => nmV(x).replace(/^uzkop/, 'apkop'), alg = (am) => { const k = nA(am); return A.find(a => nA(a.amats) === k) || A.find(a => k && (nA(a.amats).startsWith(k.slice(0, 5)))) || null; };
   (d.personals || []).forEach(h => { const k = nmV(h.vards); if (seen.has(k)) return; seen.add(k); P.push({ vards: h.vards, amats: h.amats, st: h.statuss, a: alg(h.amats) }); });
-  ((d.dl || {}).darbinieki || []).forEach(w => { const k = nmV(w.vards || w.phone); if (seen.has(k)) return; seen.add(k); const am = w.amats === 'set' ? 'Sētnieks' : 'Uzkopēja';
+  ((d.dl || {}).darbinieki || []).forEach(w => { const k = nmV(w.vards || w.phone); if (seen.has(k)) return; seen.add(k); const am = w.amats === 'set' ? 'Sētnieks' : 'Apkopēja';
     P.push({ vards: w.vards || w.phone, amats: am, st: w.aktivs ? '' : 'neaktīvs', a: alg(am) || alg(w.amats === 'set' ? 'Sētnieks' : 'Apkopēja') }); });
   return { P, A, sum: A.reduce((s, a) => s + (+a.alga || 0), 0) };
 }
@@ -594,7 +594,7 @@ const kpiHtml = (s) => `<div class="u-kpis ml-kpis">${[['Būvgads', s.gads || '�
   .map(([k, v]) => `<div class="u-kpi"><small>${k}</small><b>${v}</b></div>`).join('')}</div>`;
 /* Darba rinda: ikona, datums, teksts, sīktēls */
 const jobRow = (h, many) => { const f = (h.foto || []).filter(Boolean);
-  return `<div class="ml-jr${h.plan ? ' plan' : ''}">${aTile(h.app, 32)}<span class="tx"><b>${hLine(h)}</b><small>${[dmy(h.datums), h.part ? esc(h.part) : '', h.kas ? esc(h.kas) : '', h.plan ? 'plānots' : ''].filter(Boolean).join(' · ')}</small>
+  return `<div class="ml-jr${h.plan ? ' plan' : ''}">${aTile(h.app, 32)}<span class="tx"><b>${hLine(h)}</b><small>${[dmy(h.datums), h.part ? esc(h.part) : '', h.kas ? esc(kasD(h.kas)) : '', h.plan ? 'plānots' : ''].filter(Boolean).join(' · ')}</small>
     ${many && f.length > 1 ? `<span class="ph">${f.slice(0, 6).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u.replace('sz=w1600', 'sz=w300'))}" alt="Bilde" loading="lazy" decoding="async"></a>`).join('')}</span>` : ''}</span>
     ${(!many || f.length === 1) && f[0] ? `<a class="th" href="${esc(f[0])}" target="_blank" rel="noopener"><img src="${esc(f[0].replace('sz=w1600', 'sz=w300'))}" alt="Bilde" loading="lazy" decoding="async"></a>` : ''}</div>`; };
 /* Kadastra kartīte (17.3 saturs) */
@@ -639,7 +639,7 @@ function persCard(R) {
 function needCard(R) {
   const d = R.info || {}, pd = persData(R), dl = d.dl || {};
   const need = pd.A.length ? pd.A.map(a => uKv(esc((a.amats || '—')), esc(a.slodze ? a.slodze : a.alga ? nf(+a.alga) + ' €' : '—'))).join('')
-    : [dl.vajag_set ? uKv('Sētnieks', 'vajag') : '', dl.vajag_uzk ? uKv('Uzkopēja', 'vajag') : ''].join('');
+    : [dl.vajag_set ? uKv('Sētnieks', 'vajag') : '', dl.vajag_uzk ? uKv('Apkopēja', 'vajag') : ''].join('');
   return need ? `<div class="u-card"><p class="u-cap">Objektā vajag</p>${need}</div>` : '';
 }
 function bindDocs(R) {
@@ -787,7 +787,7 @@ function ovKadAll() {
 function ovPers() {
   const R = S.obj, d = R.info || {}, pd = persData(R), ADM = can('admin'), SA = seeAlg(R), dl = d.dl || {};
   const need = pd.A.length ? pd.A.map(a => uKv(esc((a.amats || '—')), esc(a.slodze ? a.slodze : a.alga ? nf(+a.alga) + ' €' : '—'))).join('')
-    : [dl.vajag_set ? uKv('Sētnieks', 'vajag') : '', dl.vajag_uzk ? uKv('Uzkopēja', 'vajag') : ''].join('');
+    : [dl.vajag_set ? uKv('Sētnieks', 'vajag') : '', dl.vajag_uzk ? uKv('Apkopēja', 'vajag') : ''].join('');
   $('view').innerHTML = `${subHead('Personāls un algas', 'Kas strādā šajā objektā')}
     ${!R.info ? `<div class="u-note bad">Neizdevās ielādēt — spiediet «Atjaunot»</div>` : ''}
     ${SA ? `<div class="u-card">${pd.P.map(p => `<div class="u-row ml-static"><span class="u-t"><b>${esc(p.vards)}</b><small>${[esc((p.amats || '')), p.a && p.a.slodze ? esc(p.a.slodze) : '', esc(p.st || '')].filter(Boolean).join(' · ')}</small></span>${p.a && +p.a.alga ? `<span class="u-badge">${nf(+p.a.alga)} €</span>` : ''}</div>`).join('') || '<div class="empty">' + 'Darbinieku vēl nav' + '</div>'}</div>`
@@ -874,10 +874,11 @@ const S_TEH = ['Traktors', 'Frontālais iekrāvējs', 'Mini traktors', 'Ar rokā
 const SVC_ORD = ['sniegs', 'zale', 'logi', 'darz', 'pazemes'];
 const svcOk = { sniegs: (v) => !!v.tehnika, zale: (v) => v.m2 > 0, logi: (v) => v.qty > 0, darz: (v) => (v.zonas || []).length > 0, pazemes: (v) => v.m2 > 0 };
 const svcSum = (k, v) => { if (!v || !svcOk[k](v)) return ''; const MO = '× mēnesī', YR = '× gadā';
-  return ({ sniegs: () => v.tehnika, zale: () => nf(v.m2) + ' m²' + (v.reizes ? ' · ' + v.reizes + MO : ''), logi: () => (nf(v.qty) + ' logi') + (v.reizes ? ' · ' + v.reizes + YR : '') + (v.kas ? ' · ' + v.kas : ''),
+  return ({ sniegs: () => v.tehnika, zale: () => nf(v.m2) + ' m²' + (v.reizes ? ' · ' + v.reizes + MO : ''), logi: () => (nf(v.qty) + ' logi') + (v.reizes ? ' · ' + v.reizes + YR : '') + (v.kas ? ' · ' + kasD(v.kas) : ''),
   darz: () => (v.zonas.length + (v.zonas.length === 1 ? ' zona' : ' zonas')) + (v.reizes ? ' · ' + v.reizes + MO : ''), pazemes: () => nf(v.m2) + ' m²' + (v.limeni ? ' · ' + v.limeni + ' līm.' : '') + (v.reizes ? ' · ' + v.reizes + YR : '') })[k](); };
 const numF = (id, l, v, ph, step) => `<div class="f"><label for="${id}">${l}</label><input id="${id}" type="number" min="0" step="${step || 1}" inputmode="decimal" value="${v ? esc(v) : ''}" placeholder="${ph || ''}"></div>`;
-const chipR = (nm, L, v) => `<div class="chips" role="radiogroup">${L.map(x => `<label class="ochk"><input type="radio" name="${nm}" value="${esc(x)}" ${v === x ? 'checked' : ''}>${esc(x)}</label>`).join('')}</div>`;
+const kasD = (x) => x === 'Uzkopēja' ? 'Apkopēja' : x;   // saglabātā vērtība «Uzkopēja», rāda «Apkopēja»
+const chipR = (nm, L, v) => `<div class="chips" role="radiogroup">${L.map(x => `<label class="ochk"><input type="radio" name="${nm}" value="${esc(x)}" ${v === x ? 'checked' : ''}>${esc(kasD(x))}</label>`).join('')}</div>`;
 const zRowM = (z, i) => `<div class="oarow zrow" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) 40px"><input data-zk="zona" maxlength="60" value="${esc(z.zona || '')}" placeholder="Zona" aria-label="Zona"><input data-zk="augi" maxlength="200" value="${esc(z.augi || '')}" placeholder="Augi" aria-label="Augi"><input data-zk="laist" maxlength="60" value="${esc(z.laist || '')}" placeholder="Laistīšana" aria-label="Laistīšana"><button type="button" class="odel" data-zrm="${i}" aria-label="Noņemt">×</button></div>`;
 function svcFields(k, v) {
   v = v || {}; const miss = svcOk[k](v) ? '' : '<p class="hint" style="margin:0 0 8px;color:var(--bad)">' + 'Aizpildiet — līdz tam objekts lietotnē nav redzams.' + '</p>';
@@ -949,8 +950,8 @@ async function paneInfo() {
       <p class="hint" style="margin:-4px 0 10px">Kods no apvienotā objekta <button type="button" class="pill" data-popen="${esc(d.dl.apv.anorm)}" style="min-height:30px;padding:0 12px">${esc(d.dl.apv.adrese)} ›</button> — mainiet to tur.</p>`
     : `<div class="f"><label for="oKods">SMS kods</label><input id="oKods" value="${esc(d.dl.kods || '')}" placeholder="${EG()}104" autocomplete="off"></div>${PC ? '<p class="hint" style="margin:-4px 0 10px">' + 'Šis kods der visām apvienotā objekta mājām.' + '</p>' : ''}`}
     <div class="f" style="margin-bottom:6px"><label>Objektā vajag</label></div>
-    <div class="chips"><label class="ochk"><input type="checkbox" id="oUzk" ${d.dl.vajag_uzk ? 'checked' : ''}>Uzkopējs</label><label class="ochk"><input type="checkbox" id="oSet" ${d.dl.vajag_set ? 'checked' : ''}>Sētnieks</label></div>
-    <div class="chips" style="margin-top:8px">${d.dl.darbinieki.map(w => chipL(esc(w.vards || w.phone) + ' · ' + (w.amats === 'set' ? 'sētnieks' : 'uzkopējs') + (w.aktivs ? '' : ' · neaktīvs'))).join('') || chipL('nav piesaistītu darbinieku')}</div>
+    <div class="chips"><label class="ochk"><input type="checkbox" id="oUzk" ${d.dl.vajag_uzk ? 'checked' : ''}>Apkopējs</label><label class="ochk"><input type="checkbox" id="oSet" ${d.dl.vajag_set ? 'checked' : ''}>Sētnieks</label></div>
+    <div class="chips" style="margin-top:8px">${d.dl.darbinieki.map(w => chipL(esc(w.vards || w.phone) + ' · ' + (w.amats === 'set' ? 'sētnieks' : 'apkopējs') + (w.aktivs ? '' : ' · neaktīvs'))).join('') || chipL('nav piesaistītu darbinieku')}</div>
     <div class="oh">Darbinieki (Personāls)</div>
     <div class="chips">${d.personals.map(h => chipL(esc(h.vards) + (h.amats ? ' · ' + esc(h.amats) : '') + ' · ' + esc(h.statuss) + (h.sakums ? ' · no ' + esc(h.sakums) : ''))).join('') || chipL('nav pieņemšanas ierakstu')}</div>
     <div class="oh">Klients un grafiki</div>
