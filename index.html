@@ -117,15 +117,15 @@ button{cursor:pointer}
 .btn-red{background:var(--rose);color:var(--bad)}
 .back{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;font-weight:800;color:var(--ink2);padding:0;min-height:40px;margin:0 0 4px}
 /* Kustība (2026-12-16): objekts uzpeld no sāna, lapas (sheet) uzbrauc no apakšas. Tikai transform/opacity. */
-:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
-#view.vin,#view.vback{animation:vIn .2s var(--ease-out) backwards}#view.vback{animation-name:vBack}
-@keyframes vIn{from{opacity:.25;transform:translateX(14px)}}@keyframes vBack{from{opacity:.25;transform:translateX(-14px)}}
-.sheet-bg{animation:bgIn .2s var(--ease-out) backwards}.sheet{animation:shUp .32s var(--ease-drawer) backwards}
-.sheet-bg.out{animation:bgOut .2s var(--ease-out) forwards;pointer-events:none}.sheet-bg.out .sheet{animation:shDown .2s var(--ease-out) forwards}
-@media(min-width:700px){.sheet{animation:shPop .2s var(--ease-out) backwards}.sheet-bg.out .sheet{animation:shPopOut .15s var(--ease-out) forwards}}
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--ease-soft:cubic-bezier(.22,.61,.36,1)}
+#view.vin,#view.vback{animation:vIn .38s var(--ease-soft) backwards}#view.vback{animation-name:vBack}
+@keyframes vIn{from{opacity:.15;transform:translateX(22px)}}@keyframes vBack{from{opacity:.15;transform:translateX(-22px)}}
+.sheet-bg{animation:bgIn .3s var(--ease-soft) backwards}.sheet{animation:shUp .42s var(--ease-soft) backwards}
+.sheet-bg.out{animation:bgOut .26s var(--ease-soft) forwards;pointer-events:none}.sheet-bg.out .sheet{animation:shDown .26s var(--ease-soft) forwards}
+@media(min-width:700px){.sheet{animation:shPop .34s var(--ease-soft) backwards}.sheet-bg.out .sheet{animation:shPopOut .22s var(--ease-soft) forwards}}
 @keyframes bgIn{from{opacity:0}}@keyframes bgOut{to{opacity:0}}
-@keyframes shUp{from{transform:translateY(40px);opacity:0}}@keyframes shDown{to{transform:translateY(40px);opacity:0}}
-@keyframes shPop{from{opacity:0;transform:translateY(8px) scale(.98)}}@keyframes shPopOut{to{opacity:0;transform:scale(.97)}}
+@keyframes shUp{from{transform:translateY(56px);opacity:0}}@keyframes shDown{to{transform:translateY(40px);opacity:0}}
+@keyframes shPop{from{opacity:0;transform:translateY(14px) scale(.97)}}@keyframes shPopOut{to{opacity:0;transform:scale(.97)}}
 @media (prefers-reduced-motion:reduce){#view.vin,#view.vback{animation:vFade .2s ease-out backwards}@keyframes vFade{from{opacity:0}}}
 </style>
 <style id="sh-polish">   /* datorā saraksti kolonnās (maršruts paliek secībā) */
@@ -376,7 +376,7 @@ function sheet(html) { closeSheet(true); const b = document.createElement('div')
   b.addEventListener('click', e => { if (e.target.closest('[data-x]') || (e.target === b && !b.dataset.keep)) closeSheet(); }); document.body.appendChild(b); return b.firstChild; }
 function closeSheet(now) { const b = $('sheetBg'); if (!b) return; b.removeAttribute('id');
   if (now || matchMedia('(prefers-reduced-motion:reduce)').matches) return b.remove();
-  b.classList.add('out'); const kill = () => b.remove(); b.addEventListener('animationend', (e) => { if (e.target === b) kill(); }); setTimeout(kill, 260); }
+  b.classList.add('out'); const kill = () => b.remove(); b.addEventListener('animationend', (e) => { if (e.target === b) kill(); }); setTimeout(kill, 320); }
 const busy = (b, t) => { b.disabled = true; b.dataset.t = b.textContent; b.textContent = t; };
 const unbusy = (b) => { b.disabled = false; if (b.dataset.t) b.textContent = b.dataset.t; };
 
@@ -559,7 +559,7 @@ function renderObj() {
 const navKey = () => S.obj ? { k: S.obj.obj.anorm + '|' + S.ov, d: S.ov === 'home' ? 1 : S.ov === 'kadAll' ? 3 : 2, a: S.obj.obj.anorm } : { k: 'list', d: 0, a: '' };
 function navAnim() { const n = navKey(), p = S.navLast; S.navLast = n; if (!p || p.k === n.k || (p.d === 0 && n.d === 0)) return;
   const v = $('view'), c = n.d < p.d ? 'vback' : 'vin'; v.classList.remove('vin', 'vback'); void v.offsetWidth; v.classList.add(c);
-  clearTimeout(S.navT); S.navT = setTimeout(() => v.classList.remove(c), 260); }
+  clearTimeout(S.navT); S.navT = setTimeout(() => v.classList.remove(c), 440); }
 function navSync() {
   if (S.navPop || !S.obj) return;
   const st = history.state && history.state.ml, cur = { a: S.obj.obj.anorm, ov: S.ov };
