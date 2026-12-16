@@ -118,15 +118,13 @@ button{cursor:pointer}
 .back{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;font-weight:800;color:var(--ink2);padding:0;min-height:40px;margin:0 0 4px}
 /* Kustība (2026-12-16): objekts uzpeld no sāna, lapas (sheet) uzbrauc no apakšas. Tikai transform/opacity. */
 :root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--ease-soft:cubic-bezier(.22,.61,.36,1)}
-#view.vin,#view.vback{animation:vIn .38s var(--ease-soft) backwards}#view.vback{animation-name:vBack}
-@keyframes vIn{from{opacity:.6;transform:translateX(22px)}}@keyframes vBack{from{opacity:.6;transform:translateX(-22px)}}
-.sheet-bg{animation:bgIn .5s ease backwards}.sheet{animation:shUp .42s var(--ease-soft) backwards}
-.sheet-bg.out{animation:bgOut .32s ease forwards;pointer-events:none}.sheet-bg.out .sheet{animation:shDown .26s var(--ease-soft) forwards}
-@media(min-width:700px){.sheet{animation:shPop .34s var(--ease-soft) backwards}.sheet-bg.out .sheet{animation:shPopOut .22s var(--ease-soft) forwards}}
+.navghost{position:fixed;inset:0;z-index:15;overflow:hidden;pointer-events:none}.navghost>div{position:absolute;left:0;right:0}
+.sheet-bg{animation:bgIn .5s ease backwards}.sheet{animation:shUp .48s var(--ease-drawer) backwards}
+.sheet-bg.out{animation:bgOut .32s ease forwards;pointer-events:none}.sheet-bg.out .sheet{animation:shDown .3s var(--ease-drawer) forwards}
+@media(min-width:700px){.sheet{animation:shPop .42s var(--ease-drawer) backwards}.sheet-bg.out .sheet{animation:shPopOut .24s var(--ease-soft) forwards}}
 @keyframes bgIn{from{opacity:0}}@keyframes bgOut{to{opacity:0}}
-@keyframes shUp{from{transform:translateY(56px);opacity:0}}@keyframes shDown{to{transform:translateY(40px);opacity:0}}
-@keyframes shPop{from{opacity:0;transform:translateY(14px) scale(.97)}}@keyframes shPopOut{to{opacity:0;transform:scale(.97)}}
-@media (prefers-reduced-motion:reduce){#view.vin,#view.vback{animation:vFade .2s ease-out backwards}@keyframes vFade{from{opacity:0}}}
+@keyframes shUp{from{transform:translateY(100%)}}@keyframes shDown{to{transform:translateY(100%)}}
+@keyframes shPop{from{opacity:0;transform:translateX(56px)}}@keyframes shPopOut{to{opacity:0;transform:translateX(40px)}}
 </style>
 <style id="sh-polish">   /* datorā saraksti kolonnās (maršruts paliek secībā) */
 /* pieskāriena sajūta, iPhone pietuvinājums, samazināta kustība */
@@ -395,7 +393,7 @@ function render() {
   $('tabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
   if (S.obj) return renderObj();
   if (S.tab === 'poga') { renderPoga(); $('view').insertAdjacentHTML('afterbegin', uBack('pBack', 'Visi objekti')); $('pBack').onclick = () => { if (history.state && history.state.ml && history.state.ml.poga) return history.back(); S.tab = 'list'; render(); }; if (!(history.state && history.state.ml && history.state.ml.poga)) try { history.pushState({ ml: { poga: 1 } }, ''); } catch (e) {} return; }
-  renderList(); navAnim();
+  renderList();
 }
 
 /* ---------- Figma 17 · Mājas lieta (Portāls v2): saraksts → objekts → Kadastrs / Personāls / Vēsture / Dokumenti ---------- */
@@ -551,21 +549,36 @@ const hLine = (h) => esc(h.name || appN(h.app)) + (h.teksts ? ' · ' + esc(h.tek
 function renderObj() {
   const V = { home: ovHome, kad: ovKad, kadAll: ovKadAll, pers: ovPers, hist: ovHist, doc: ovDoc, edit: ovEdit }; if (!V[S.ov]) S.ov = 'home';
   V[S.ov](); const b = $('back'); if (b) b.onclick = () => { if (history.state && history.state.ml) return history.back(); if (S.ov === 'home') { S.obj = null; render(); } else goOv(S.ov === 'kadAll' ? 'kad' : 'home'); };
-  navSync(); navAnim();
+  navSync();
 }
 /* Telefona / pārlūka «Atpakaļ»: katrs objekta ekrāns = vēstures ieraksts { ml: { a, ov } }. Saraksts = ieraksts bez ml (kā līdz šim).
    Portāla rāmī ieraksti krājas kopīgajā vēsturē — «Atpakaļ» vispirms atgriež lietotnes ekrānus, tad portāla navigāciju. */
 /* Pārejas virziens: dziļāk (saraksts → objekts → apakšskats) uzpeld no labās, atpakaļ — no kreisās. Tā pati lapa pēc saglabāšanas — bez kustības. */
 const navKey = () => S.obj ? { k: S.obj.obj.anorm + '|' + S.ov, d: S.ov === 'home' ? 1 : S.ov === 'kadAll' ? 3 : 2, a: S.obj.obj.anorm } : { k: 'list', d: 0, a: '' };
-function navAnim() { const n = navKey(), p = S.navLast; S.navLast = n; if (!p || p.k === n.k || (p.d === 0 && n.d === 0)) return;
-  const v = $('view'), c = n.d < p.d ? 'vback' : 'vin'; v.classList.remove('vin', 'vback'); void v.offsetWidth; v.classList.add(c);
-  clearTimeout(S.navT); S.navT = setTimeout(() => v.classList.remove(c), 440); }
+/* Slīdējums no sāna kā iPhone: vecā skata kopija aiziet, jaunais ienāk. Uz priekšu — jaunais no labās virsū; atpakaļ — vecais aizslīd pa labi. */
+function navSnap() { const v = $('view'), r = v.getBoundingClientRect(), g = document.createElement('div'), c = v.cloneNode(true);
+  c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); c.style.top = r.top + 'px';
+  g.className = 'navghost'; g.style.background = getComputedStyle(document.body).backgroundColor; g.appendChild(c); return g; }
+function navPlay(g, back) { const v = $('view'), h = document.documentElement, E = 'cubic-bezier(.32,.72,0,1)', T = 440;
+  clearTimeout(S.navT); document.querySelectorAll('.navghost').forEach(x => x.remove()); h.style.overflowX = 'clip'; document.body.appendChild(g);
+  const bg = getComputedStyle(document.body).backgroundColor, o = { duration: T, easing: E };
+  if (back) { g.style.zIndex = 15; g.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], Object.assign({ fill: 'forwards' }, o));
+    g.animate([{ boxShadow: '-12px 0 30px rgba(0,0,0,.12)' }, { boxShadow: '-12px 0 30px rgba(0,0,0,0)' }], o);
+    v.animate([{ transform: 'translateX(-28%)', opacity: .7 }, { transform: 'translateX(0)', opacity: 1 }], o); }
+  else { g.style.zIndex = 1; v.style.position = 'relative'; v.style.zIndex = 2; v.style.background = bg; v.style.minHeight = '100vh';
+    g.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(-28%)', opacity: .7 }], Object.assign({ fill: 'forwards' }, o));
+    v.animate([{ transform: 'translateX(100%)', boxShadow: '-12px 0 30px rgba(0,0,0,.12)' }, { transform: 'translateX(0)', boxShadow: '-12px 0 30px rgba(0,0,0,0)' }], o); }
+  S.navT = setTimeout(() => { g.remove(); h.style.overflowX = ''; v.style.position = v.style.zIndex = v.style.background = v.style.minHeight = ''; }, T + 40); }
+function navWrap(fn) { return function () { const n = navKey(), p = S.navLast; S.navLast = n;
+  const go = p && p.k !== n.k && !(p.d === 0 && n.d === 0) && !matchMedia('(prefers-reduced-motion:reduce)').matches && !$('vApp').hidden;
+  const g = go ? navSnap() : null; const r = fn.apply(this, arguments); if (g) navPlay(g, n.d < p.d); return r; }; }
 function navSync() {
   if (S.navPop || !S.obj) return;
   const st = history.state && history.state.ml, cur = { a: S.obj.obj.anorm, ov: S.ov };
   try { if (st && st.a === cur.a && st.ov === cur.ov) return;
     if (st && st.a === cur.a && cur.ov === 'home' && st.ov !== 'home') history.replaceState({ ml: cur }, ''); else history.pushState({ ml: cur }, ''); } catch (e) {}
 }
+render = navWrap(render); renderObj = navWrap(renderObj);
 addEventListener('popstate', (e) => {
   const m = e.state && e.state.ml; closeSheet();
   if (!m || !S.D) { if (S.obj || S.tab === 'poga') { S.obj = null; S.tab = 'list'; render(); } return; }
