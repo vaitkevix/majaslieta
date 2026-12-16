@@ -205,6 +205,12 @@ select.u-input.on{border-color:var(--u-brand);box-shadow:inset 0 0 0 1px var(--u
 .ml-svcrow .ml-apps{margin-top:10px;gap:8px}
 .ml-parv{margin-top:2px}
 .ml-kpis .u-kpi b{font-variant-numeric:tabular-nums}
+.ml-pk{white-space:pre-wrap;font-size:17px;line-height:1.45;font-weight:600;margin:0}
+.ml-pk+.ml-pk{margin-top:10px}.ml-pk b{display:block;font-size:14px;opacity:.7;margin-bottom:2px}
+.ml-pk a.tel{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;margin:2px 0;border-radius:999px;background:var(--u-ink,#16181d);color:var(--u-bg,#fff);text-decoration:none;font-variant-numeric:tabular-nums;font-weight:700}
+.ml-svl{display:flex;flex-direction:column;gap:8px}.ml-sv{display:flex;align-items:center;gap:12px}.ml-sv .tx{display:flex;flex-direction:column;min-width:0}.ml-sv .tx b{font-size:16px}.ml-sv .tx small{opacity:.7;font-size:14px}
+.ml-sv .tx small.w{color:#b54708;opacity:1}
+
 .ml-map{position:relative;display:block;overflow:hidden;border-radius:16px;border:1px solid var(--u-line);background:var(--u-field);text-decoration:none}
 .ml-map img{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none}
 html[data-theme=dark] .ml-map img{filter:brightness(.62) contrast(1.15) saturate(.7)}
@@ -551,6 +557,22 @@ function persData(R) {
     P.push({ vards: w.vards || w.phone, amats: am, st: w.aktivs ? '' : 'neaktīvs', a: alg(am) || alg(w.amats === 'set' ? 'Sētnieks' : 'Apkopēja') }); });
   return { P, A, sum: A.reduce((s, a) => s + (+a.alga || 0), 0) };
 }
+/* Objekta pārskats (lasāms visiem): piekļuve ar zvana pogām, pakalpojumi, pārvaldnieks, kods, piezīmes */
+const telL = (t) => esc(t).replace(/(\+371\s?)?\b([2-6]\d)\s?(\d{3})\s?(\d{3})\b/g, (m, p, a, b, c) => `<a class="tel" href="tel:+371${a}${b}${c}">${SVG(IC.phone || '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>')}${a} ${b} ${c}</a>`);
+function pkHtml(R) { const o = R.obj; if (!o.piekluve) return '';
+  if (!R.parts) return `<p class="ml-pk">${telL(o.piekluve).replace(/;\s*/g, '\n')}</p>`;
+  const sp = pkSplit(o.piekluve, R.parts);
+  return (sp.kop ? `<p class="ml-pk">${telL(sp.kop).replace(/;\s*/g, '\n')}</p>` : '') + sp.houses.filter(h => h.t).map(h => `<p class="ml-pk"><b>${esc(h.lab)}</b>${telL(h.t).replace(/;\s*/g, '\n')}</p>`).join(''); }
+function infoCards(R) {
+  const d = R.info; if (!d) return '';
+  const svc = Object.keys(d.svcNames || {}).filter(k => d.svc && d.svc[k]);
+  const kv = [['Grupa', R.obj.grupa], ['Klients', d.klients], ['Darba laika SMS kods', d.dl && (d.dl.kods || (d.dl.apv && d.dl.apv.kods))]].filter(x => x[1]);
+  return `<div class="u-card"><p class="u-cap">Piekļuve</p>${pkHtml(R) || '<p class="hint" style="margin:0">Nav ierakstīta</p>'}</div>
+    <div class="u-card"><p class="u-cap">Pakalpojumi</p>${svc.length ? `<div class="ml-svl">${svc.map(k => { const sm = svcSum(k, (d.svcData || {})[k]);
+      return `<div class="ml-sv">${aTile(SVC2APP[k], 36)}<span class="tx"><b>${esc(d.svcNames[k])}</b><small${sm ? '' : ' class="w"'}>${sm ? esc(sm) : 'Dati nav aizpildīti'}</small></span></div>`; }).join('')}</div>` : '<p class="hint" style="margin:0">Nav atzīmētu</p>'}</div>
+    ${kv.length ? `<div class="u-card">${kv.map(([k, v]) => uKv(k, esc(v))).join('')}</div>` : ''}
+    ${d.piezimes ? `<div class="u-card"><p class="u-cap">Piezīmes</p><p class="ml-pk" style="font-weight:500">${telL(d.piezimes)}</p></div>` : ''}`;
+}
 function ovHome() {
   if (WIDE) return ovHomeWide();
   const R = S.obj, o = R.obj, s = objStats(R), H = histDone(R), pd = persData(R), ADM = can('admin');
@@ -560,9 +582,10 @@ function ovHome() {
   const hSub = H[0] ? 'Pēdējais: ' + esc(appN(H[0].app)).toLowerCase() + ' ' + dm(H[0].datums) : 'Darbu vēl nav';
   $('view').innerHTML = `${uBack('back', 'Visi objekti')}<div><h1 class="u-h1">${esc(o.adrese)}</h1>${sub ? `<p class="u-sub">${sub}</p>` : ''}${headMeta(R)}</div>
     ${kpiHtml(s)}${(() => { const c = objCoord(R); return c ? mapHtml(c[0], c[1], 150) : ''; })()}
+    ${infoCards(R)}
     <div class="u-card" id="oNav">${uRow('data-ov="kad"', 'Kadastrs un platības', kSub)}${uRow('data-ov="pers"', 'Personāls un algas', pSub)}
       ${uRow('data-ov="hist"', 'Darbu vēsture', hSub)}${uRow('data-ov="doc"', 'Dokumenti', R.docs.length ? PLN(R.docs.length, W_FILE) : 'Vēl nav')}
-      ${uRow('data-ov="edit"', ADM ? 'Labot objektu' : 'Objekta dati', ADM ? 'Adrese, vadītājs, grupa, pakalpojumi, Darba laiks, pārvaldnieks' : 'Piekļuve, pakalpojumi, karte')}</div>
+      ${ADM ? uRow('data-ov="edit"', 'Labot objektu', 'Adrese, vadītājs, piekļuve, pakalpojumi, Darba laiks') : ''}</div>
     ${H.length ? `<div class="u-card"><p class="u-cap">Pēdējie darbi</p>${H.slice(0, 3).map(h => jobRow(h, false)).join('')}</div>` : ''}`;
   $('oNav').onclick = (e) => { const b = e.target.closest('[data-ov]'); if (b) goOv(b.dataset.ov); };
 }
@@ -676,12 +699,13 @@ function ovHomeWide() {
       <div class="ml-h2row"><h2 class="ml-h2">Dokumenti${R.docs.length ? ' · ' + R.docs.length : ''}</h2>${can('vaditajs') ? `<button class="ml-sbtn" id="dAdd">${SVG(IC.plus)}Pievienot</button>` : ''}</div>
       <div class="u-card" id="dList">${docRows(R)}</div>
     </div><div class="ml-dcol">
+      <h2 class="ml-h2">Objekta dati</h2>${infoCards(R)}
       <h2 class="ml-h2">Personāls un algas</h2>
       ${SA ? persCard(R) + `<div class="u-big"><small>Algas mēnesī kopā</small><b>${nf(pd.sum)} €</b></div>` : `<div class="u-note">Darbinieku vārdus un algas redz administrators un šī objekta darbu vadītājs.</div>`}
       ${needCard(R)}
       <h2 class="ml-h2">Pēdējie darbi</h2>
       <div class="u-card">${H.slice(0, 8).map(h => jobRow(h, true)).join('') || '<div class="empty">' + 'Darbu vēl nav' + '</div>'}${(R.hist || []).length ? uRow('data-ov="hist"', 'Visa darbu vēsture', 'Visas lietotnes, filtri, izmaiņas') : ''}</div>
-      <div class="ml-col">${ADM ? `<button class="u-btn" data-ov="edit">${SVG(IC.edit)}Labot objektu</button>` : `<button class="u-btn line" data-ov="edit">Objekta dati</button>`}</div>
+      ${ADM ? `<div class="ml-col"><button class="u-btn" data-ov="edit">${SVG(IC.edit)}Labot objektu</button></div>` : ''}
     </div></div>`;
   $('view').querySelectorAll('[data-ov]').forEach(b => b.onclick = () => goOv(b.dataset.ov));
   $('kAll').onclick = () => goOv('kadAll');
