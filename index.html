@@ -116,6 +116,17 @@ button{cursor:pointer}
 .hint{font-size:12.5px;font-weight:700;color:var(--ink3);margin:0 0 8px}
 .btn-red{background:var(--rose);color:var(--bad)}
 .back{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;font-weight:800;color:var(--ink2);padding:0;min-height:40px;margin:0 0 4px}
+/* Kustība (2026-12-16): objekts uzpeld no sāna, lapas (sheet) uzbrauc no apakšas. Tikai transform/opacity. */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
+#view.vin{animation:vIn .34s var(--ease-drawer) backwards}#view.vback{animation:vBack .3s var(--ease-drawer) backwards}
+@keyframes vIn{from{opacity:0;transform:translateX(32px)}}@keyframes vBack{from{opacity:0;transform:translateX(-32px)}}
+.sheet-bg{animation:bgIn .24s var(--ease-out) backwards}.sheet{animation:shUp .42s var(--ease-drawer) backwards}
+.sheet-bg.out{animation:bgOut .26s var(--ease-out) forwards;pointer-events:none}.sheet-bg.out .sheet{animation:shDown .26s var(--ease-drawer) forwards}
+@media(min-width:700px){.sheet{animation:shPop .26s var(--ease-out) backwards}.sheet-bg.out .sheet{animation:shPopOut .18s var(--ease-out) forwards}}
+@keyframes bgIn{from{opacity:0}}@keyframes bgOut{to{opacity:0}}
+@keyframes shUp{from{transform:translateY(100%)}}@keyframes shDown{to{transform:translateY(100%)}}
+@keyframes shPop{from{opacity:0;transform:translateY(10px) scale(.96)}}@keyframes shPopOut{to{opacity:0;transform:scale(.97)}}
+@media (prefers-reduced-motion:reduce){#view.vin,#view.vback{animation:vFade .2s ease-out backwards}@keyframes vFade{from{opacity:0}}}
 </style>
 <style id="sh-polish">   /* datorā saraksti kolonnās (maršruts paliek secībā) */
 /* pieskāriena sajūta, iPhone pietuvinājums, samazināta kustība */
@@ -361,9 +372,11 @@ async function call(action, data, raw) {
   if (!j.ok) { const e = new Error(j.error || 'Kļūda'); e.code = j.code; throw e; }
   return j;
 }
-function sheet(html) { closeSheet(); const b = document.createElement('div'); b.className = 'sheet-bg'; b.id = 'sheetBg'; b.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
+function sheet(html) { closeSheet(true); const b = document.createElement('div'); b.className = 'sheet-bg'; b.id = 'sheetBg'; b.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
   b.addEventListener('click', e => { if (e.target.closest('[data-x]') || (e.target === b && !b.dataset.keep)) closeSheet(); }); document.body.appendChild(b); return b.firstChild; }
-function closeSheet() { const b = $('sheetBg'); if (b) b.remove(); }
+function closeSheet(now) { const b = $('sheetBg'); if (!b) return; b.removeAttribute('id');
+  if (now || matchMedia('(prefers-reduced-motion:reduce)').matches) return b.remove();
+  b.classList.add('out'); const kill = () => b.remove(); b.addEventListener('animationend', (e) => { if (e.target === b) kill(); }); setTimeout(kill, 400); }
 const busy = (b, t) => { b.disabled = true; b.dataset.t = b.textContent; b.textContent = t; };
 const unbusy = (b) => { b.disabled = false; if (b.dataset.t) b.textContent = b.dataset.t; };
 
@@ -382,7 +395,7 @@ function render() {
   $('tabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
   if (S.obj) return renderObj();
   if (S.tab === 'poga') { renderPoga(); $('view').insertAdjacentHTML('afterbegin', uBack('pBack', 'Visi objekti')); $('pBack').onclick = () => { if (history.state && history.state.ml && history.state.ml.poga) return history.back(); S.tab = 'list'; render(); }; if (!(history.state && history.state.ml && history.state.ml.poga)) try { history.pushState({ ml: { poga: 1 } }, ''); } catch (e) {} return; }
-  renderList();
+  renderList(); navAnim();
 }
 
 /* ---------- Figma 17 · Mājas lieta (Portāls v2): saraksts → objekts → Kadastrs / Personāls / Vēsture / Dokumenti ---------- */
@@ -538,10 +551,15 @@ const hLine = (h) => esc(h.name || appN(h.app)) + (h.teksts ? ' · ' + esc(h.tek
 function renderObj() {
   const V = { home: ovHome, kad: ovKad, kadAll: ovKadAll, pers: ovPers, hist: ovHist, doc: ovDoc, edit: ovEdit }; if (!V[S.ov]) S.ov = 'home';
   V[S.ov](); const b = $('back'); if (b) b.onclick = () => { if (history.state && history.state.ml) return history.back(); if (S.ov === 'home') { S.obj = null; render(); } else goOv(S.ov === 'kadAll' ? 'kad' : 'home'); };
-  navSync();
+  navSync(); navAnim();
 }
 /* Telefona / pārlūka «Atpakaļ»: katrs objekta ekrāns = vēstures ieraksts { ml: { a, ov } }. Saraksts = ieraksts bez ml (kā līdz šim).
    Portāla rāmī ieraksti krājas kopīgajā vēsturē — «Atpakaļ» vispirms atgriež lietotnes ekrānus, tad portāla navigāciju. */
+/* Pārejas virziens: dziļāk (saraksts → objekts → apakšskats) uzpeld no labās, atpakaļ — no kreisās. Tā pati lapa pēc saglabāšanas — bez kustības. */
+const navKey = () => S.obj ? { k: S.obj.obj.anorm + '|' + S.ov, d: S.ov === 'home' ? 1 : S.ov === 'kadAll' ? 3 : 2, a: S.obj.obj.anorm } : { k: 'list', d: 0, a: '' };
+function navAnim() { const n = navKey(), p = S.navLast; S.navLast = n; if (!p || p.k === n.k || (p.d === 0 && n.d === 0)) return;
+  const v = $('view'), c = n.d < p.d ? 'vback' : 'vin'; v.classList.remove('vin', 'vback'); void v.offsetWidth; v.classList.add(c);
+  clearTimeout(S.navT); S.navT = setTimeout(() => v.classList.remove(c), 420); }
 function navSync() {
   if (S.navPop || !S.obj) return;
   const st = history.state && history.state.ml, cur = { a: S.obj.obj.anorm, ov: S.ov };
